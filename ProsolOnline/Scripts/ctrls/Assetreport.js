@@ -7,6 +7,8 @@ Asset.controller('Assetreportcontroller', function ($scope, $http, $timeout, $wi
 
     $scope.desctab = "active";
     $scope.codetab = "";
+    $scope.usr = $('#usrHid').val();
+    console.log($scope.usr)
 
     $scope.getpvusers = function () {
         // GetPVUsers
@@ -175,6 +177,7 @@ Asset.controller('Assetreportcontroller', function ($scope, $http, $timeout, $wi
     }
 
     $scope.Attr = 0;
+    $scope.chkAttr = 1;
 
     //$scope.attrValue = function (chkAttr) {
     //    alert($scope.Attr)
@@ -213,6 +216,7 @@ Asset.controller('Assetreportcontroller', function ($scope, $http, $timeout, $wi
             if ($scope.assetno != "" && $scope.assetno != null && $scope.assetno != undefined) {
                 var formData = new FormData();
                 formData.append("assetno", $scope.assetno);
+                formData.append("attr", $scope.chkAttr);
                 $scope.cgBusyPromises = $http({
                     method: 'POST',
                     url: '/FAR/DownloadTrackCodes',

@@ -73,6 +73,7 @@ namespace Prosol.Core.Model
 
         public string Rework { get; set; }
         public string Rework_Remarks { get; set; }
+        public string QC_Remarks { get; set; }
         public string assetConditionRemarks { get; set; }
         public int ItemStatus { get; set; }
         public string PVstatus { get; set; }
@@ -175,10 +176,31 @@ namespace Prosol.Core.Model
         public string Memo  { get; set; }
         public string DLP_ExpDate { get; set; }
         public string CompanyName { get; set; }
-        public string PMNum { get; set; }
-        public string LocationDesc { get; set; }
         public bool Doc_Availability { get; set; }
         public string Quantity { get; set; }
+        public string PMNum { get; set; }
+        public string LocationCode { get; set; }
+        public string LocationDesc { get; set; }
+        public string MaintainedByVendor { get; set; }
+        public string DlpExpDate { get; set; }
+        public string AssetAlias { get; set; }
+        public string AssetBook { get; set; }
+        public string Importance { get; set; }
+        public string OwnedByCluster { get; set; }
+        public string OwnedBySubsidiary { get; set; }
+        public string TagMethod { get; set; }
+        public string MovingEquipment { get; set; }
+        public string LifeUnit { get; set; }
+        public string MinLife { get; set; }
+        public string MaxLife { get; set; }
+        public string LocationDescPhy { get; set; }
+        public string Sub_FAR { get; set; }
+        public string GrantAsset { get; set; }
+        public string OrgId { get; set; }
+        public string LeasedStartDate { get; set; }
+        public string LeasedEndDate { get; set; }
+        public string LeasedFocalPoint { get; set; }
+        public string ReportStatus { get; set; }
     }
 
     public class Prosol_AssetGIS

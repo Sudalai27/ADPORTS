@@ -1736,14 +1736,14 @@
                 //alert(response.Catalogue.Name)
                 itmSts = response.ItemStatus;
                 if (response.ItemStatus == 2 || response.ItemStatus == 3) {
-                    if (response.Catalogue != null && response.Catalogue.Name == usr) {
+                    if (response.Catalogue != null && response.Catalogue.Name == usr && (response.Catalogue.Name == usr || usr == "Coda")) {
                         cataloguer = response.Catalogue.Name;
                         $scope.editAction = true;
                     }
                     else $scope.editAction = false;
                 }
                 if (response.ItemStatus == 4 || response.ItemStatus == 5) {
-                    if (response.Review != null && response.Review.Name == usr) {
+                    if (response.Review != null && response.Review.Name == usr && (response.Catalogue.Name == usr || usr == "Coda")) {
                         //alert(response.Review.Name)
                         reviewer = response.Review.Name;
                         $scope.editAction = true;

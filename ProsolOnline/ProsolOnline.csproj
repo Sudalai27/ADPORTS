@@ -450,8 +450,6 @@
     <Content Include="Images\upload.png" />
     <Content Include="Common\WOKFLOW.png" />
     <Content Include="Images\word-icon.png" />
-    <Content Include="QRImages\280-DB-030_VTVT10003302.png" />
-    <Content Include="QRImages\DB-000-440_VTVT10003301.png" />
     <Content Include="Scripts\angular-animate.js" />
     <Content Include="Scripts\angular-aria.js" />
     <Content Include="Scripts\angular-busy.min.js" />

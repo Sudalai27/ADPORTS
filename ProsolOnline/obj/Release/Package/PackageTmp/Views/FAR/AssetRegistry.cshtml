@@ -538,10 +538,10 @@
 
                                                                         @*<div class="col-md-7 control-text" ng-class="{'has-error': form.$submitted && form.site.$invalid || form.site.$error.pattern}">
 
-                                                        <select class="form-control" id="business" name="site" ng-model="asset.FARId" ng-change="loadMajorClass(asset.Business)" ng-options="x for x in FARMaster">
-                                                            <option value="" selected="selected">Select</option>
-                                                        </select>
-                                                    </div>*@
+                <select class="form-control" id="business" name="site" ng-model="asset.FARId" ng-change="loadMajorClass(asset.Business)" ng-options="x for x in FARMaster">
+                    <option value="" selected="selected">Select</option>
+                </select>
+            </div>*@
                                                                         <div class="col-md-7">
                                                                             <div class="dropdown" auto-close="outsideClick">
                                                                                 <button class="form-control" type="button" id="individualDrop" style="padding: 3px; font-size: 12px; font-weight: 700; text-align: left;" data-toggle="dropdown">
@@ -560,17 +560,24 @@
                                                                             </div>
                                                                         </div>
                                                                         @*<div class="col-md-7">
-                                                        <div class="dropdown" auto-close="outsideClick">
-                                                            <button class="btn btn-default dropdown-toggle Drop-btn" type="button" id="individualDrop" style="padding: 3px 4px;font-size: 12px;font-weight: 700;" data-toggle="dropdown">
-                                                                {{BtnFARmodel}}<span class="caret mycustom-caret" style=""></span>
-                                                            </button>
-                                                            <span ng-show="submitted"><label class="error">Select an Individual</label></span>
-                                                            <ul class="dropdown-menu mycustom-ul" role="menu" aria-labelledby="individualDrop">
-                                                                <input disable-auto-close type="search" ng-model="serchFar" placeholder="Search" style="width:100%;"></input>
-                                                                <li role="presentation" ng-repeat="far in FARMaster | filter: serchFar "><a role="menuitem" ng-click="selectFAREntity(far)">{{far}}</a></li>
-                                                            </ul>
-                                                        </div>
-                                                    </div>*@
+                <div class="dropdown" auto-close="outsideClick">
+                    <button class="btn btn-default dropdown-toggle Drop-btn" type="button" id="individualDrop" style="padding: 3px 4px;font-size: 12px;font-weight: 700;" data-toggle="dropdown">
+                        {{BtnFARmodel}}<span class="caret mycustom-caret" style=""></span>
+                    </button>
+                    <span ng-show="submitted"><label class="error">Select an Individual</label></span>
+                    <ul class="dropdown-menu mycustom-ul" role="menu" aria-labelledby="individualDrop">
+                        <input disable-auto-close type="search" ng-model="serchFar" placeholder="Search" style="width:100%;"></input>
+                        <li role="presentation" ng-repeat="far in FARMaster | filter: serchFar "><a role="menuitem" ng-click="selectFAREntity(far)">{{far}}</a></li>
+                    </ul>
+                </div>
+            </div>*@
+                                                                    </div>
+                                                                    <div class="form-group">
+                                                                        <label class="col-md-5 control-label" for="inputDefault">Sub-FAR</label>
+
+                                                                        <div class="col-md-7 control-text" ng-class="{'has-error': form.$submitted && form.sub.$invalid }">
+                                                                            <input type="text" name="sub" class="form-control" ng-model="asset.Sub_FAR" ng-class="{'is-empty': form.$submitted && form.sub.$invalid }" capitalize>
+                                                                        </div>
                                                                     </div>
 
                                                                 </div>
@@ -585,17 +592,24 @@
                                                                             </select>
                                                                         </div>
                                                                         @*<div class="col-md-7">
-                                                        <div class="dropdown" auto-close="outsideClick">
-                                                            <button class="btn btn-default dropdown-toggle Drop-btn" type="button" id="individualDrop" style="padding: 3px 4px;font-size: 12px;font-weight: 700;" data-toggle="dropdown">
-                                                                {{BtnRegmodel}}<span class="caret mycustom-caret" style=""></span>
-                                                            </button>
-                                                            <span ng-show="submitted"><label class="error">Select an Individual</label></span>
-                                                            <ul class="dropdown-menu mycustom-ul" role="menu" aria-labelledby="individualDrop">
-                                                                <input disable-auto-close type="search" ng-model="serchReg" placeholder="Search" style="width:100%;"></input>
-                                                                <li role="presentation" ng-repeat="reg in RegionMaster | filter : serchReg"><a role="menuitem" ng-click="selectRegEntity(BtnFARmodel,reg)">{{reg}}</a></li>
-                                                            </ul>
-                                                        </div>
-                                                    </div>*@
+                <div class="dropdown" auto-close="outsideClick">
+                    <button class="btn btn-default dropdown-toggle Drop-btn" type="button" id="individualDrop" style="padding: 3px 4px;font-size: 12px;font-weight: 700;" data-toggle="dropdown">
+                        {{BtnRegmodel}}<span class="caret mycustom-caret" style=""></span>
+                    </button>
+                    <span ng-show="submitted"><label class="error">Select an Individual</label></span>
+                    <ul class="dropdown-menu mycustom-ul" role="menu" aria-labelledby="individualDrop">
+                        <input disable-auto-close type="search" ng-model="serchReg" placeholder="Search" style="width:100%;"></input>
+                        <li role="presentation" ng-repeat="reg in RegionMaster | filter : serchReg"><a role="menuitem" ng-click="selectRegEntity(BtnFARmodel,reg)">{{reg}}</a></li>
+                    </ul>
+                </div>
+            </div>*@
+                                                                    </div>
+                                                                    <div class="form-group">
+                                                                        <label class="col-md-5 control-label" for="inputDefault">Grant Asset</label>
+
+                                                                        <div class="col-md-7 control-text" ng-class="{'has-error': form.$submitted && form.GrantAsset.$invalid }">
+                                                                            <input type="text" name="GrantAsset" class="form-control" ng-model="asset.GrantAsset" ng-class="{'is-empty': form.$submitted && form.GrantAsset.$invalid }" capitalize>
+                                                                        </div>
                                                                     </div>
                                                                 </div>
                                                                 <div class="col-md-4">
@@ -609,17 +623,24 @@
                                                                             </select>
                                                                         </div>
                                                                         @*<div class="col-md-7">
-                                                        <div class="dropdown" auto-close="outsideClick">
-                                                            <button class="btn btn-default dropdown-toggle Drop-btn" type="button" id="individualDrop" style="padding: 3px 4px;font-size: 12px;font-weight: 700;" data-toggle="dropdown">
-                                                                {{BtnDescmodel}}<span class="caret mycustom-caret" style=""></span>
-                                                            </button>
-                                                            <span ng-show="submitted"><label class="error">Select an Individual</label></span>
-                                                            <ul class="dropdown-menu mycustom-ul" role="menu" aria-labelledby="individualDrop">
-                                                                <input disable-auto-close type="search" ng-model="serchDesc" placeholder="Search" style="width:100%;"></input>
-                                                                <li role="presentation" ng-repeat="desc in AssetDescMaster | filter : serchDesc"><a role="menuitem" ng-click="selectDescEntity(desc)">{{desc}}</a></li>
-                                                            </ul>
-                                                        </div>
-                                                    </div>*@
+                <div class="dropdown" auto-close="outsideClick">
+                    <button class="btn btn-default dropdown-toggle Drop-btn" type="button" id="individualDrop" style="padding: 3px 4px;font-size: 12px;font-weight: 700;" data-toggle="dropdown">
+                        {{BtnDescmodel}}<span class="caret mycustom-caret" style=""></span>
+                    </button>
+                    <span ng-show="submitted"><label class="error">Select an Individual</label></span>
+                    <ul class="dropdown-menu mycustom-ul" role="menu" aria-labelledby="individualDrop">
+                        <input disable-auto-close type="search" ng-model="serchDesc" placeholder="Search" style="width:100%;"></input>
+                        <li role="presentation" ng-repeat="desc in AssetDescMaster | filter : serchDesc"><a role="menuitem" ng-click="selectDescEntity(desc)">{{desc}}</a></li>
+                    </ul>
+                </div>
+            </div>*@
+                                                                    </div>
+                                                                    <div class="form-group">
+                                                                        <label class="col-md-5 control-label" for="inputDefault">ORG ID</label>
+
+                                                                        <div class="col-md-7 control-text" ng-class="{'has-error': form.$submitted && form.OrgId.$invalid }">
+                                                                            <input type="text" name="OrgId" class="form-control" ng-model="asset.OrgId" ng-class="{'is-empty': form.$submitted && form.OrgId.$invalid }" capitalize>
+                                                                        </div>
                                                                     </div>
                                                                 </div>
                                                             </fieldset>
@@ -636,19 +657,19 @@
                                                                             <input type="text" name="assetno" class="form-control" ng-model="asset.AssetNo" ng-class="{'is-empty': form.$submitted && form.assetno.$invalid }" capitalize>
                                                                             <!--<select class="form-control" id="business" name="busines" ng-model="asset.AssetNo"--> @*ng-change="loadequipment(asset.MinorClass)"*@
                                                                             <!--ng-options="x for x in AssetNoList ">
-                                                        <option value="" selected="selected">Select</option>
-                                                    </select>-->
+                <option value="" selected="selected">Select</option>
+            </select>-->
                                                                         </div>
                                                                     </div>
                                                                     <div class="form-group">
-                                                                        <label class="col-md-5 control-label" for="inputDefault">PV Asset No.</label>
+                                                                        <label class="col-md-5 control-label" for="inputDefault">Proposed Asset No.</label>
 
                                                                         <div class="col-md-7 control-text">
                                                                             <input type="text" name="pvassetno" class="form-control" ng-model="asset.pvAssetNo" ng-class="{'is-empty': form.$submitted && form.pvassetno.$invalid }" capitalize>
                                                                             <!--<select class="form-control" id="business" name="busines" ng-model="asset.AssetNo"--> @*ng-change="loadequipment(asset.MinorClass)"*@
                                                                             <!--ng-options="x for x in AssetNoList ">
-                                                        <option value="" selected="selected">Select</option>
-                                                    </select>-->
+                <option value="" selected="selected">Select</option>
+            </select>-->
                                                                         </div>
                                                                     </div>
 
@@ -679,16 +700,16 @@
                                                                     </div>
 
                                                                     <!--<div class="form-group">
-                                            <label class="col-md-5 control-label" for="inputDefault">Fixed Asset No.<span style="color:red;font-weight:bold"> *</span></label>
+    <label class="col-md-5 control-label" for="inputDefault">Fixed Asset No.<span style="color:red;font-weight:bold"> *</span></label>
 
-                                            <div class="col-md-7 control-text" ng-class="{'has-error': form.$submitted && form.Equiptype.$invalid }">-->
+    <div class="col-md-7 control-text" ng-class="{'has-error': form.$submitted && form.Equiptype.$invalid }">-->
                                                                     @*<input type="text" class="form-control" ng-model="plant.ProfitCenter">*@
 
                                                                     <!--<select class="form-control mandatory" name="Equiptype" ng-model="asset.FixedAssetNo" ng-options="x.Code as x.Code for x in TARMaster | filter: { Label: 'FixedAssetNo' }">
-                                                        <option value="" selected="selected">Select</option>
-                                                    </select>
-                                                </div>
-                                            </div>-->
+                <option value="" selected="selected">Select</option>
+            </select>
+        </div>
+    </div>-->
 
                                                                     <div class="form-group">
                                                                         <label class="col-md-5 control-label" for="inputDefault">Site Id@*<span style="color:red;font-weight:bold"> *</span>*@</label>
@@ -698,8 +719,8 @@
 
                                                                             <!--<select class="form-control mandatory" id="rgn" name="siteid" ng-model="asset.SiteId"--> @*ng-change="loadArea(asset.Region)"*@
                                                                             <!--ng-options="x.SiteId as x.SiteId for x in SiteMaster | unique:'SiteId' " required ng-class="{'is-empty': form.$submitted && form.siteid.$invalid }">
-                                                        <option value="" selected="selected">Select</option>
-                                                    </select>-->
+                <option value="" selected="selected">Select</option>
+            </select>-->
                                                                         </div>
                                                                     </div>
 
@@ -710,8 +731,8 @@
                                                                         <div class="col-md-7 control-text" ng-class="{'has-error': form.$submitted && form.cluster.$invalid }">
                                                                             <input type="text" class="form-control" name="cluster" ng-model="asset.Cluster" capitalize>
                                                                             @*<select class="form-control" name="Equiptype" ng-model="asset.Cluster" ng-options="x.Cluster as x.Cluster for x in SiteMaster | filter: { 'SiteId' : asset.SiteId} | unique:'Cluster' ">
-                                                            <option value="" selected="selected">Select</option>
-                                                        </select>*@
+                    <option value="" selected="selected">Select</option>
+                </select>*@
                                                                         </div>
                                                                     </div>
                                                                     <div class="form-group">
@@ -720,8 +741,8 @@
                                                                         <div class="col-md-7 control-text" ng-class="{'has-error': form.$submitted && form.highlvlloc.$invalid }">
                                                                             <input type="text" class="form-control" name="highlvlloc" ng-model="asset.HighLevelLocation" capitalize>
                                                                             @*<select class="form-control" name="HighLevelLocation" ng-model="asset.HighLevelLocation" ng-options="x.HighLevelLocation as x.HighLevelLocation for x in SiteMaster | filter: { 'SiteId' : asset.SiteId} ">
-                                                            <option value="" selected="selected">Select</option>
-                                                        </select>*@
+                    <option value="" selected="selected">Select</option>
+                </select>*@
                                                                         </div>
                                                                     </div>
                                                                     <div class="form-group">
@@ -777,6 +798,27 @@
                                                                         <div class="col-md-7 control-text" ng-class="{'has-error': form.$submitted && form.assetname.$invalid }">
                                                                             <input type="text" class="form-control" name="assetname" ng-model="asset.Name" capitalize>
                                                                         </div>
+                                                                    </div>
+                                                                    <div class="form-group">
+                                                                        <label class="col-md-5 control-label" for="inputDefault">Location Code@*<span style="color:red;font-weight:bold"> *</span>*@</label>
+
+                                                                        <div class="col-md-7 control-text">
+                                                                            @*<input type="text" class="form-control" ng-model="plant.StorageLocation">*@
+                                                                            <select class="form-control" id="areaa" name="locationcode" ng-model="asset.LocationCode" @*ng-change="loadsubArea(asset.Area)"*@ ng-options="x.Location as x.Location for x in LocMaster | unique:'Location' " ng-class="{'is-empty': form.$submitted && form.location.$invalid }">
+                                                                                <option value="" selected="selected">Select</option>
+                                                                            </select>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="form-group">
+                                                                        <label class="col-md-5 control-label" for="inputDefault">Location Desc.@*<span style="color:red;font-weight:bold"> *</span>*@</label>
+
+                                                                        <div class="col-md-7 control-text">
+                                                                            @*<input type="text" class="form-control" ng-model="plant.StorageLocation">*@
+                                                                            <select class="form-control" name="lochrcy" ng-model="asset.LocationDesc" @*ng-change="loadfuncequipmentclass(asset.Identifier)"*@ ng-options="x.LocationHierarchy as x.LocationHierarchy for x in LocMaster | filter: { 'Location' : asset.Location} " ng-class="{'is-empty': form.$submitted && form.lochrcy.$invalid }">
+                                                                                <option value="" selected="selected">Select</option>
+                                                                            </select>
+                                                                        </div>
+
                                                                     </div>
 
                                                                 </div>
@@ -869,12 +911,26 @@
                                                                             <input type="text" class="form-control" name="reg" ng-model="asset.RegNo" capitalize>
                                                                         </div>
                                                                     </div>
+                                                                    <div class="form-group">
+                                                                        <label class="col-md-5 control-label" for="inputDefault">Owned by - Cluster</label>
+
+                                                                        <div class="col-md-7 control-text" @*ng-class="{'has-error': form.$submitted && form.manufr.$invalid }"*@>
+                                                                            <input type="text" class="form-control" name="oCluster" ng-model="asset.OwnedByCluster" capitalize>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="form-group">
+                                                                        <label class="col-md-5 control-label" for="inputDefault">Owned by - Subsidiary</label>
+
+                                                                        <div class="col-md-7 control-text" @*ng-class="{'has-error': form.$submitted && form.manufr.$invalid }"*@>
+                                                                            <input type="text" class="form-control" name="oSubsidiary" ng-model="asset.OwnedBySubsidiary" capitalize>
+                                                                        </div>
+                                                                    </div>
 
                                                                     <div class="form-group">
                                                                         <label class="col-md-5 control-label" for="inputDefault">Description@*<span style="color:red;font-weight:bold"> *</span>*@</label>
 
                                                                         <div class="col-md-7 control-text">
-                                                                            <textarea type="text" class="form-control" name="desc" style="height: 100px" rows="4" ng-model="asset.Description" ng-class="{'is-empty': form.$submitted && form.desc.$invalid }" capitalize></textarea>
+                                                                            <textarea type="text" class="form-control" name="desc" style="height: 100px" rows="2" ng-model="asset.Description" ng-class="{'is-empty': form.$submitted && form.desc.$invalid }" capitalize></textarea>
                                                                         </div>
                                                                     </div>
 
@@ -920,6 +976,33 @@
                                                                         <div class="col-md-7 control-text" ng-class="{'has-error': form.$submitted && form.mdlyr.$invalid }">
 
                                                                             <input type="text" class="form-control" name="mdlyr" ng-model="asset.ModelYear" capitalize>
+
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="form-group">
+                                                                        <label class="col-md-5 control-label" for="inputDefault">Leased Start Date</label>
+
+                                                                        <div class="col-md-7 control-text" ng-class="{'has-error': form.$submitted && form.lstdt.$invalid }">
+
+                                                                            <input type="text" class="form-control" name="lstdt" ng-model="asset.LeasedStartDate" capitalize>
+
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="form-group">
+                                                                        <label class="col-md-5 control-label" for="inputDefault">Leased End Date</label>
+
+                                                                        <div class="col-md-7 control-text" ng-class="{'has-error': form.$submitted && form.ledt.$invalid }">
+
+                                                                            <input type="text" class="form-control" name="ledt" ng-model="asset.LeasedEndDate" capitalize>
+
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="form-group">
+                                                                        <label class="col-md-5 control-label" for="inputDefault">Leased Focal Point</label>
+
+                                                                        <div class="col-md-7 control-text" ng-class="{'has-error': form.$submitted && form.lfpt.$invalid }">
+
+                                                                            <input type="text" class="form-control" name="lfpt" ng-model="asset.LeasedFocalPoint" capitalize>
 
                                                                         </div>
                                                                     </div>
@@ -987,6 +1070,14 @@
 
                                                                         <div class="col-md-7 control-text" ng-class="{'has-error': form.$submitted && form.mainby.$invalid }">
                                                                             <input type="text" class="form-control" name="mainby" ng-model="asset.MaintaineBy" capitalize>
+                                                                        </div>
+                                                                    </div>
+
+                                                                    <div class="form-group">
+                                                                        <label class="col-md-5 control-label" for="inputDefault">ADP Maintained By Vendor</label>
+
+                                                                        <div class="col-md-7 control-text" ng-class="{'has-error': form.$submitted && form.mainbyv.$invalid }">
+                                                                            <input type="text" class="form-control" name="mainbyv" ng-model="asset.MaintainedByVendor" capitalize>
                                                                         </div>
                                                                     </div>
 
@@ -1166,6 +1257,22 @@
 
                                                                         <div class="col-md-7 control-text" ng-class="{'has-error': form.$submitted && form.pocont.$invalid }">
                                                                             <input type="text" class="form-control" name="pocont" ng-model="asset.PO_Contract" capitalize>
+                                                                        </div>
+                                                                    </div>
+
+                                                                    <div class="form-group">
+                                                                        <label class="col-md-5 control-label" for="inputDefault">PM NUM.</label>
+
+                                                                        <div class="col-md-7 control-text" ng-class="{'has-error': form.$submitted && form.pm.$invalid }">
+                                                                            <input type="text" class="form-control" name="pm" ng-model="asset.PMNum" capitalize>
+                                                                        </div>
+                                                                    </div>
+
+                                                                    <div class="form-group">
+                                                                        <label class="col-md-5 control-label" for="inputDefault">Location Desc.(Virtual/Physical)</label>
+
+                                                                        <div class="col-md-7 control-text" ng-class="{'has-error': form.$submitted && form.locphy.$invalid }">
+                                                                            <input type="text" class="form-control" name="locphy" ng-model="asset.LocationDescPhy" capitalize>
                                                                         </div>
                                                                     </div>
 
@@ -1380,8 +1487,41 @@
                                                                     <div class="form-group">
                                                                         <label class="col-md-5 control-label" for="inputDefault">Insurance End Date</label>
 
-                                                                        <div class="col-md-7 control-text" ng-class="{'has-error': form.$submitted && form.mainby.$invalid }">
-                                                                            <input type="text" class="form-control" name="InsuranceEndDate" ng-model="asset.InsuranceEndDate" capitalize>
+                                                                        <div class="col-md-7 control-text" ng-class="{'has-error': form.$submitted && form.inedt.$invalid }">
+                                                                            <input type="text" class="form-control" name="inedt" ng-model="asset.InsuranceEndDate" capitalize>
+                                                                        </div>
+                                                                    </div>
+
+                                                                    <div class="form-group">
+                                                                        <label class="col-md-5 control-label" for="inputDefault">DLP Exp. Date</label>
+
+                                                                        <div class="col-md-7 control-text" ng-class="{'has-error': form.$submitted && form.dedt.$invalid }">
+                                                                            <input type="text" class="form-control" name="dedt" ng-model="asset.DlpExpDate" capitalize>
+                                                                        </div>
+                                                                    </div>
+
+                                                                    <div class="form-group">
+                                                                        <label class="col-md-5 control-label" for="inputDefault">Asset Alias</label>
+
+                                                                        <div class="col-md-7 control-text" ng-class="{'has-error': form.$submitted && form.alias.$invalid }">
+                                                                            <input type="text" class="form-control" name="alias" ng-model="asset.AssetAlias" capitalize>
+                                                                        </div>
+                                                                    </div>
+
+                                                                    <div class="form-group">
+                                                                        <label class="col-md-5 control-label" for="inputDefault">Asset Book</label>
+
+                                                                        <div class="col-md-7 control-text" ng-class="{'has-error': form.$submitted && form.book.$invalid }">
+                                                                            <input type="text" class="form-control" name="book" ng-model="asset.AssetBook" capitalize>
+                                                                        </div>
+                                                                    </div>
+                                                                    
+
+                                                                    <div class="form-group">
+                                                                        <label class="col-md-5 control-label" for="inputDefault">Importance</label>
+
+                                                                        <div class="col-md-7 control-text" ng-class="{'has-error': form.$submitted && form.imp.$invalid }">
+                                                                            <input type="text" class="form-control" name="Importance" ng-model="asset.Importance" capitalize>
                                                                         </div>
                                                                     </div>
 
@@ -1549,6 +1689,46 @@
 
                                                                         <div class="col-md-7 control-text" ng-class="{'has-error': form.$submitted && form.mainby.$invalid }">
                                                                             <input type="text" class="form-control" name="SLA_PartCost" ng-model="asset.SLA_PartCost" capitalize>
+                                                                        </div>
+                                                                    </div>
+
+                                                                    <div class="form-group">
+                                                                        <label class="col-md-5 control-label" for="inputDefault">ADP Tag Method</label>
+
+                                                                        <div class="col-md-7 control-text" ng-class="{'has-error': form.$submitted && form.tagm.$invalid }">
+                                                                            <input type="text" class="form-control" name="tagm" ng-model="asset.TagMethod" capitalize>
+                                                                        </div>
+                                                                    </div>
+
+                                                                    <div class="form-group">
+                                                                        <label class="col-md-5 control-label" for="inputDefault">Moving Equipment</label>
+
+                                                                        <div class="col-md-7 control-text" ng-class="{'has-error': form.$submitted && form.mEqu.$invalid }">
+                                                                            <input type="text" class="form-control" name="mEqu" ng-model="asset.MovingEquipment" capitalize>
+                                                                        </div>
+                                                                    </div>
+
+                                                                    <div class="form-group">
+                                                                        <label class="col-md-5 control-label" for="inputDefault">Life Unit</label>
+
+                                                                        <div class="col-md-7 control-text" ng-class="{'has-error': form.$submitted && form.lU.$invalid }">
+                                                                            <input type="text" class="form-control" name="lU" ng-model="asset.LifeUnit" capitalize>
+                                                                        </div>
+                                                                    </div>
+                                                                    
+                                                                    <div class="form-group">
+                                                                        <label class="col-md-5 control-label" for="inputDefault">Min. Life</label>
+
+                                                                        <div class="col-md-7 control-text" ng-class="{'has-error': form.$submitted && form.min.$invalid }">
+                                                                            <input type="text" class="form-control" name="min" ng-model="asset.MinLife" capitalize>
+                                                                        </div>
+                                                                    </div> 
+
+                                                                    <div class="form-group">
+                                                                        <label class="col-md-5 control-label" for="inputDefault">Max. Life</label>
+
+                                                                        <div class="col-md-7 control-text" ng-class="{'has-error': form.$submitted && form.max.$invalid }">
+                                                                            <input type="text" class="form-control" name="max" ng-model="asset.MaxLife" capitalize>
                                                                         </div>
                                                                     </div>
 
@@ -2108,10 +2288,20 @@
                                             <div class="form-group">
 
                                                 <div class="col-md-3">
-                                                    <label class="control-label" for="inputDefault">Rework Remarks</label>
+                                                    <label class="control-label" for="inputDefault">Catalogue/Rework Remarks</label>
                                                 </div>
                                                 <div class="col-md-9 control-text left" ng-class="{'has-error': form.$submitted && form.rewrem.$invalid }">
                                                     <textarea rows="2" class="form-control" name="rewrem" ng-model="asset.Rework_Remarks" capitalize></textarea>
+
+                                                </div>
+                                            </div>
+                                            <div class="form-group">
+
+                                                <div class="col-md-3">
+                                                    <label class="control-label" for="inputDefault">QC Remarks</label>
+                                                </div>
+                                                <div class="col-md-9 control-text left" ng-class="{'has-error': form.$submitted && form.rewrem.$invalid }">
+                                                    <textarea rows="2" class="form-control" name="rewrem" ng-model="asset.QC_Remarks" capitalize></textarea>
 
                                                 </div>
                                             </div>
@@ -2440,7 +2630,7 @@
                                                         </div>
                                                     </div>
                                                     <div class="form-group">
-                                                        <label class="col-md-5 control-label" for="inputDefault">Additional Notes</label>
+                                                        <label class="col-md-5 control-label" for="inputDefault">Additional Notes (Report Status)</label>
                                                         <div class="col-md-7 control-text">
 
                                                             @*<textarea class="form-control" name="Remarks1" rows="2" ng-model="asset.AdditionalNotes"></textarea>*@
@@ -2448,6 +2638,13 @@
                                                                 <option value="" selected="selected">Select</option>
                                                             </select>
 
+                                                        </div>
+                                                    </div>
+                                                    <div class="form-group">
+                                                        <label class="col-md-5 control-label" for="inputDefault">PV Status@*<span style="color:red;font-weight:bold"> *</span>*@</label>
+
+                                                        <div class="col-md-7 control-text">
+                                                            <input type="text" name="reportSts" class="form-control" ng-model="asset.ReportStatus" capitalize @*ng-class="{'is-empty': form.$submitted && form.barcodeno.$invalid }"*@>
                                                         </div>
                                                     </div>
                                                     <div class="form-group">

@@ -43,7 +43,7 @@ namespace Prosol.Core
         }
         public bool Create(List<Prosol_Charateristics> chara)
         {
-            var query = Query.And(Query.EQ("Noun", chara[0].Noun), Query.EQ("Modifier", chara[0].Modifier));
+            var query = Query.And(Query.EQ("Noun", chara[0].Noun), Query.EQ("Modifier", chara[0].Modifier), Query.EQ("Definition", "MM"));
             _CharateristicRepository.Delete(query);
 
            // string[] strArr = { "Unitname" };
@@ -71,7 +71,7 @@ namespace Prosol.Core
         }
         public bool AssetCreate(List<Prosol_Charateristics> chara)
         {
-            var query = Query.And(Query.EQ("Noun", chara[0].Noun), Query.EQ("Modifier", chara[0].Modifier));
+            var query = Query.And(Query.EQ("Noun", chara[0].Noun), Query.EQ("Modifier", chara[0].Modifier), Query.EQ("Definition", "Equ"));
             _CharateristicRepository.Delete(query);
 
            // string[] strArr = { "Unitname" };

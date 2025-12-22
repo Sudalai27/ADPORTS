@@ -279,12 +279,37 @@ D:\AD_Port_Main\ADPort_Dev_Final - Current\ADPort_Dev_Final - Current\Prosol.Cor
 D:\AD_Port_Main\ADPort_Dev_Final - Current\ADPort_Dev_Final - Current\Prosol.Core\obj\Debug\Prosol.Core.csproj.CopyComplete
 D:\AD_Port_Main\ADPort_Dev_Final - Current\ADPort_Dev_Final - Current\Prosol.Core\obj\Debug\Prosol.Core.dll
 D:\AD_Port_Main\ADPort_Dev_Final - Current\ADPort_Dev_Final - Current\Prosol.Core\obj\Debug\Prosol.Core.pdb
+D:\1_INHOUSE\CCP_Main\CC_Dev_Final - Current\Prosol.Core\bin\Debug\Prosol.Core.dll.config
+D:\1_INHOUSE\CCP_Main\CC_Dev_Final - Current\Prosol.Core\bin\Debug\Prosol.Core.dll
+D:\1_INHOUSE\CCP_Main\CC_Dev_Final - Current\Prosol.Core\bin\Debug\Prosol.Core.pdb
+D:\1_INHOUSE\CCP_Main\CC_Dev_Final - Current\Prosol.Core\bin\Debug\AWSSDK.Core.dll
+D:\1_INHOUSE\CCP_Main\CC_Dev_Final - Current\Prosol.Core\bin\Debug\AWSSDK.S3.dll
+D:\1_INHOUSE\CCP_Main\CC_Dev_Final - Current\Prosol.Core\bin\Debug\Excel.dll
+D:\1_INHOUSE\CCP_Main\CC_Dev_Final - Current\Prosol.Core\bin\Debug\MongoDB.Driver.Core.dll
+D:\1_INHOUSE\CCP_Main\CC_Dev_Final - Current\Prosol.Core\bin\Debug\MongoDB.Driver.Legacy.dll
+D:\1_INHOUSE\CCP_Main\CC_Dev_Final - Current\Prosol.Core\bin\Debug\MvcDemo.Common.dll
+D:\1_INHOUSE\CCP_Main\CC_Dev_Final - Current\Prosol.Core\bin\Debug\QRCoder.dll
+D:\1_INHOUSE\CCP_Main\CC_Dev_Final - Current\Prosol.Core\bin\Debug\MvcDemo.Common.pdb
+D:\1_INHOUSE\CCP_Main\CC_Dev_Final - Current\Prosol.Core\bin\Debug\AWSSDK.Core.pdb
+D:\1_INHOUSE\CCP_Main\CC_Dev_Final - Current\Prosol.Core\bin\Debug\AWSSDK.Core.xml
+D:\1_INHOUSE\CCP_Main\CC_Dev_Final - Current\Prosol.Core\bin\Debug\AWSSDK.S3.pdb
+D:\1_INHOUSE\CCP_Main\CC_Dev_Final - Current\Prosol.Core\bin\Debug\AWSSDK.S3.xml
+D:\1_INHOUSE\CCP_Main\CC_Dev_Final - Current\Prosol.Core\bin\Debug\Excel.pdb
+D:\1_INHOUSE\CCP_Main\CC_Dev_Final - Current\Prosol.Core\bin\Debug\MongoDB.Driver.Legacy.xml
+D:\1_INHOUSE\CCP_Main\CC_Dev_Final - Current\Prosol.Core\obj\Debug\Prosol.Core.csproj.AssemblyReference.cache
+D:\1_INHOUSE\CCP_Main\CC_Dev_Final - Current\Prosol.Core\obj\Debug\Prosol.Core.csproj.CoreCompileInputs.cache
+D:\1_INHOUSE\CCP_Main\CC_Dev_Final - Current\Prosol.Core\obj\Debug\Prosol.Core.csproj.CopyComplete
+D:\1_INHOUSE\CCP_Main\CC_Dev_Final - Current\Prosol.Core\obj\Debug\Prosol.Core.dll
+D:\1_INHOUSE\CCP_Main\CC_Dev_Final - Current\Prosol.Core\obj\Debug\Prosol.Core.pdb
+D:\1_INHOUSE\CCP_Main\CC_Dev_Final - Current\Prosol.Core\bin\Debug\log4net.dll
+D:\1_INHOUSE\CCP_Main\CC_Dev_Final - Current\Prosol.Core\bin\Debug\log4net.xml
 D:\1_INHOUSE\AD_Port_Main\ADPort_Dev_Final - Current\Prosol.Core\bin\Debug\Prosol.Core.dll.config
 D:\1_INHOUSE\AD_Port_Main\ADPort_Dev_Final - Current\Prosol.Core\bin\Debug\Prosol.Core.dll
 D:\1_INHOUSE\AD_Port_Main\ADPort_Dev_Final - Current\Prosol.Core\bin\Debug\Prosol.Core.pdb
 D:\1_INHOUSE\AD_Port_Main\ADPort_Dev_Final - Current\Prosol.Core\bin\Debug\AWSSDK.Core.dll
 D:\1_INHOUSE\AD_Port_Main\ADPort_Dev_Final - Current\Prosol.Core\bin\Debug\AWSSDK.S3.dll
 D:\1_INHOUSE\AD_Port_Main\ADPort_Dev_Final - Current\Prosol.Core\bin\Debug\Excel.dll
+D:\1_INHOUSE\AD_Port_Main\ADPort_Dev_Final - Current\Prosol.Core\bin\Debug\log4net.dll
 D:\1_INHOUSE\AD_Port_Main\ADPort_Dev_Final - Current\Prosol.Core\bin\Debug\MongoDB.Driver.Core.dll
 D:\1_INHOUSE\AD_Port_Main\ADPort_Dev_Final - Current\Prosol.Core\bin\Debug\MongoDB.Driver.Legacy.dll
 D:\1_INHOUSE\AD_Port_Main\ADPort_Dev_Final - Current\Prosol.Core\bin\Debug\MvcDemo.Common.dll
@@ -295,11 +320,10 @@ D:\1_INHOUSE\AD_Port_Main\ADPort_Dev_Final - Current\Prosol.Core\bin\Debug\AWSSD
 D:\1_INHOUSE\AD_Port_Main\ADPort_Dev_Final - Current\Prosol.Core\bin\Debug\AWSSDK.S3.pdb
 D:\1_INHOUSE\AD_Port_Main\ADPort_Dev_Final - Current\Prosol.Core\bin\Debug\AWSSDK.S3.xml
 D:\1_INHOUSE\AD_Port_Main\ADPort_Dev_Final - Current\Prosol.Core\bin\Debug\Excel.pdb
+D:\1_INHOUSE\AD_Port_Main\ADPort_Dev_Final - Current\Prosol.Core\bin\Debug\log4net.xml
 D:\1_INHOUSE\AD_Port_Main\ADPort_Dev_Final - Current\Prosol.Core\bin\Debug\MongoDB.Driver.Legacy.xml
 D:\1_INHOUSE\AD_Port_Main\ADPort_Dev_Final - Current\Prosol.Core\obj\Debug\Prosol.Core.csproj.AssemblyReference.cache
 D:\1_INHOUSE\AD_Port_Main\ADPort_Dev_Final - Current\Prosol.Core\obj\Debug\Prosol.Core.csproj.CoreCompileInputs.cache
 D:\1_INHOUSE\AD_Port_Main\ADPort_Dev_Final - Current\Prosol.Core\obj\Debug\Prosol.Core.csproj.CopyComplete
 D:\1_INHOUSE\AD_Port_Main\ADPort_Dev_Final - Current\Prosol.Core\obj\Debug\Prosol.Core.dll
 D:\1_INHOUSE\AD_Port_Main\ADPort_Dev_Final - Current\Prosol.Core\obj\Debug\Prosol.Core.pdb
-D:\1_INHOUSE\AD_Port_Main\ADPort_Dev_Final - Current\Prosol.Core\bin\Debug\log4net.dll
-D:\1_INHOUSE\AD_Port_Main\ADPort_Dev_Final - Current\Prosol.Core\bin\Debug\log4net.xml

@@ -134,6 +134,22 @@ D:\AD_Port_Main\ADPort_Dev_Final - Current\ADPort_Dev_Final - Current\Prosol.Com
 D:\AD_Port_Main\ADPort_Dev_Final - Current\ADPort_Dev_Final - Current\Prosol.Common\obj\Debug\Prosol.Common.csproj.CopyComplete
 D:\AD_Port_Main\ADPort_Dev_Final - Current\ADPort_Dev_Final - Current\Prosol.Common\obj\Debug\MvcDemo.Common.dll
 D:\AD_Port_Main\ADPort_Dev_Final - Current\ADPort_Dev_Final - Current\Prosol.Common\obj\Debug\MvcDemo.Common.pdb
+D:\1_INHOUSE\CCP_Main\CC_Dev_Final - Current\Prosol.Common\bin\Debug\MvcDemo.Common.dll
+D:\1_INHOUSE\CCP_Main\CC_Dev_Final - Current\Prosol.Common\bin\Debug\MvcDemo.Common.pdb
+D:\1_INHOUSE\CCP_Main\CC_Dev_Final - Current\Prosol.Common\bin\Debug\AWSSDK.Core.dll
+D:\1_INHOUSE\CCP_Main\CC_Dev_Final - Current\Prosol.Common\bin\Debug\AWSSDK.S3.dll
+D:\1_INHOUSE\CCP_Main\CC_Dev_Final - Current\Prosol.Common\bin\Debug\log4net.dll
+D:\1_INHOUSE\CCP_Main\CC_Dev_Final - Current\Prosol.Common\bin\Debug\QRCoder.dll
+D:\1_INHOUSE\CCP_Main\CC_Dev_Final - Current\Prosol.Common\bin\Debug\AWSSDK.Core.pdb
+D:\1_INHOUSE\CCP_Main\CC_Dev_Final - Current\Prosol.Common\bin\Debug\AWSSDK.Core.xml
+D:\1_INHOUSE\CCP_Main\CC_Dev_Final - Current\Prosol.Common\bin\Debug\AWSSDK.S3.pdb
+D:\1_INHOUSE\CCP_Main\CC_Dev_Final - Current\Prosol.Common\bin\Debug\AWSSDK.S3.xml
+D:\1_INHOUSE\CCP_Main\CC_Dev_Final - Current\Prosol.Common\bin\Debug\log4net.xml
+D:\1_INHOUSE\CCP_Main\CC_Dev_Final - Current\Prosol.Common\obj\Debug\Prosol.Common.csproj.AssemblyReference.cache
+D:\1_INHOUSE\CCP_Main\CC_Dev_Final - Current\Prosol.Common\obj\Debug\Prosol.Common.csproj.CoreCompileInputs.cache
+D:\1_INHOUSE\CCP_Main\CC_Dev_Final - Current\Prosol.Common\obj\Debug\Prosol.Common.csproj.CopyComplete
+D:\1_INHOUSE\CCP_Main\CC_Dev_Final - Current\Prosol.Common\obj\Debug\MvcDemo.Common.dll
+D:\1_INHOUSE\CCP_Main\CC_Dev_Final - Current\Prosol.Common\obj\Debug\MvcDemo.Common.pdb
 D:\1_INHOUSE\AD_Port_Main\ADPort_Dev_Final - Current\Prosol.Common\bin\Debug\MvcDemo.Common.dll
 D:\1_INHOUSE\AD_Port_Main\ADPort_Dev_Final - Current\Prosol.Common\bin\Debug\MvcDemo.Common.pdb
 D:\1_INHOUSE\AD_Port_Main\ADPort_Dev_Final - Current\Prosol.Common\bin\Debug\AWSSDK.Core.dll

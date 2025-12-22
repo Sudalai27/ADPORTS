@@ -1060,17 +1060,17 @@
                                                         <div class="col-md-12">
                                                             <div class="col-md-6">
                                                                 <fieldset>
-                                                                    <legend>Asset Image</legend>
+                                                                    <legend>Material Image</legend>
                                                                     <div class="col-md-12">
                                                                         <div class="col-md-4" ng-repeat="img in cat.AssetImages.AssetImgs track by $index">
-                                                                            <a  ng-show="currentUsr == 'Ramkumar' || currentUsr == 'Aravindm'|| currentUsr == 'Parthiban'"  ng-click="RemoveAssetImg(img,cat.Itemcode)" style="float: right;padding-right: 4px;cursor:pointer;" title="Delete"><i class="fa fa-trash" style="color: #dc7777;"></i></a>
+                                                                            <a  ng-show="currentUsr == 'Althaf' || currentUsr == 'Yasar'"  ng-click="RemoveAssetImg(img,cat.Itemcode)" style="float: right;padding-right: 4px;cursor:pointer;" title="Delete"><i class="fa fa-trash" style="color: #dc7777;"></i></a>
                                                                             <a href="{{img}}" data-magnify="gallery" data-gallery="gallery">
                                                                                 <img src="{{img}}" class="img-fluid rounded" style="width: 135px; height: 140px;">
                                                                             </a>
                                                                         </div>
                                                                     </div>
                                                                     <br />
-                                                                    <div class="col-md-12"  ng-show="currentUsr == 'Ramkumar' || currentUsr == 'Aravindm'|| currentUsr == 'Parthiban'" >
+                                                                    <div class="col-md-12"  ng-show="currentUsr == 'Althaf' || currentUsr == 'Yasar'" >
                                                                         <label class="col-md-3 control-label">Upload File</label>
                                                                         <div class="col-md-7">
                                                                             <div class="fileinput fileinput-new input-group" data-provides="fileinput">
@@ -1092,7 +1092,7 @@
                                                                     <legend>Name Plate Image</legend>
                                                                     <div class="col-md-12 no-padding">
                                                                         <div class="col-md-4" ng-repeat="img in cat.AssetImages.NameplateImgs track by $index">
-                                                                            <a  ng-show="currentUsr == 'Ramkumar' || currentUsr == 'Aravindm'|| currentUsr == 'Parthiban'"  ng-click="RemovenameplateImg(img,cat.Itemcode)" style="float: right;padding-right: 4px;cursor:pointer;" title="Delete"><i class="fa fa-trash" style="color: #dc7777;"></i></a>
+                                                                            <a  ng-show="currentUsr == 'Althaf' || currentUsr == 'Yasar'"  ng-click="RemovenameplateImg(img,cat.Itemcode)" style="float: right;padding-right: 4px;cursor:pointer;" title="Delete"><i class="fa fa-trash" style="color: #dc7777;"></i></a>
                                                                             <a href="{{img}}" data-magnify="gallery" data-gallery="gallery1">
                                                                                 <img src="{{img}}" class="img-fluid rounded" style="width: 135px; height: 140px;">
                                                                             </a>

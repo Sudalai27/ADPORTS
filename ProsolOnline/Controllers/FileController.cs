@@ -911,6 +911,7 @@ namespace ProsolOnline.Controllers
                         ld.UOM = mdl1.UOM;
                        // ld.Junk = mdl1.Type;
                         ld.CreatedOn = DateTime.SpecifyKind(DateTime.Now, DateTimeKind.Utc);
+                        ld.UpdatedOn = DateTime.SpecifyKind(DateTime.Now, DateTimeKind.Utc);
                         finalimport.Add(ld);
                     }
                     else

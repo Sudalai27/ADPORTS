@@ -2350,6 +2350,8 @@
             $scope.attcount1 = false;
             var usr = $('#usrHid').val();
             $scope.currentUsr = usr;
+            alert(usr)
+            alert($scope.currentUsr)
             $scope.showlist = true;
             $scope.red_commodity = "";
             $scope.Maincode3 = "";
@@ -2462,6 +2464,7 @@
 
                 $scope.cat = response;
 
+
                 if ($scope.cat.Unspsc != null || $scope.cat.Unspsc != "") {
                     $http({
                         method: 'GET',
@@ -2494,17 +2497,6 @@
 
               
 
-             
-
-                var tst = response.Vendorsuppliers;
-                if (tst != null && tst != '') {
-                    $scope.rows = response.Vendorsuppliers;
-                } else {
-                    $scope.rows = null;
-                    $scope.rows = [{ 'slno': 1, 's': '1', 'l': '1' }];
-                }
-
-
 
                 $http({
                     method: 'GET',
@@ -2527,15 +2519,17 @@
                 });
 
                 ///  $scope.getSimiliar();
-
                 $http({
                     method: 'GET',
                     url: '/Dictionary/GetNounModifier2',
                     params: { Noun: $scope.cat.Noun, Modifier: $scope.cat.Modifier }
                 }).success(function (response) {
+                    alert("C")
+                    console.log(response)
                     if (response != '') {
                         $scope.NM1 = response.One_NounModifier;
                         $scope.Characteristics = response.ALL_NM_Attributes;
+                        console.log($scope.Characteristics)
 
                       
                         //angular.forEach($scope.Characteristics, function (value1, key1) {
@@ -2631,6 +2625,17 @@
                         $scope.Characteristics = null;
                         // $('#divcharater').attr('style', 'display: none');
                     }
+
+
+                    var tst = response.Vendorsuppliers;
+                    if (tst != null && tst != '') {
+                        $scope.rows = response.Vendorsuppliers;
+                    } else {
+                        $scope.rows = null;
+                        $scope.rows = [{ 'slno': 1, 's': '1', 'l': '1' }];
+                    }
+
+
                     //   
                 }).error(function (data, status, headers, config) {
                     // alert("error");

@@ -351,12 +351,12 @@ namespace ProsolOnline.Controllers
         {
             try
             {
-                var arrStr = _NounModifiService.GetNounModifier(Model.Noun, Model.Modifier);
+                var arrStr = _NounModifiService.GetAssetNounModifier(Model.Noun, Model.Modifier);
                 if (arrStr != null)
                 {
                     NounMod._id = Model._id != null ? new ObjectId(Model._id) : new ObjectId();
                     NounMod.Noun = Model.Noun;
-                    NounMod.NounEqu = Model.NounEqu;
+                    NounMod.NounEqu = Model.NounEqu;    
                     NounMod.Nounabv = Model.Nounabv;
                     NounMod.NounDefinition = Model.NounDefinition;
                     NounMod.Modifier = Model.Modifier;

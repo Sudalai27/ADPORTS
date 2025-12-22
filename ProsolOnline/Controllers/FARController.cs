@@ -16,8 +16,7 @@ using QRCoder;
 using System.Drawing;
 using System.Drawing.Imaging;
 using OfficeOpenXml;
-
-
+using ClosedXML.Excel;
 
 namespace ProsolOnline.Controllers
 {
@@ -106,27 +105,27 @@ namespace ProsolOnline.Controllers
 
         }
         [Authorize]
-        //public ActionResult AssetReport()
-        //{
-
-        //    if (CheckAccess("Asset Report") == 1)
-        //        return View();
-        //    else if (CheckAccess("Asset Report") == 0)
-        //        return View("Denied");
-        //    else return View("Login");
-
-
-        //}
         public ActionResult AssetReport()
         {
+
             if (CheckAccess("Asset Report") == 1)
-                //return Redirect("https://adportsgroup-report.netlify.app/");
                 return View();
             else if (CheckAccess("Asset Report") == 0)
                 return View("Denied");
-            else
-                return View("Login");
+            else return View("Login");
+
+
         }
+        //public ActionResult AssetReport()
+        //{
+        //    if (CheckAccess("Asset Report") == 1)
+        //        //return Redirect("https://adportsgroup-report.netlify.app/");
+        //        return View();
+        //    else if (CheckAccess("Asset Report") == 0)
+        //        return View("Denied");
+        //    else
+        //        return View("Login");
+        //}
 
         [Authorize]
         public ActionResult CatAssetAssignwork()
@@ -422,6 +421,7 @@ namespace ProsolOnline.Controllers
             catasset.RepeatedValue = assetvalues.RepeatedValue;
             catasset.Remarks = assetvalues.Remarks;
             catasset.Rework_Remarks = assetvalues.Rework_Remarks;
+            catasset.QC_Remarks = assetvalues.QC_Remarks;
             catasset.Soureurl = assetvalues.Soureurl;
             catasset.Idle_Operational = assetvalues.Idle_Operational;
             catasset.assetConditionRemarks = assetvalues.assetConditionRemarks;
@@ -450,6 +450,7 @@ namespace ProsolOnline.Controllers
             catasset.LeasedInfo = assetvalues.LeasedInfo;
             catasset.ServiceAddress = assetvalues.ServiceAddress;
             catasset.FormattedAddress = assetvalues.FormattedAddress;
+            catasset.City = assetvalues.City;
             catasset.StateProvince = assetvalues.StateProvince;
             catasset.ReceivedBy = assetvalues.ReceivedBy;
             catasset.ReceiptDate = assetvalues.ReceiptDate;
@@ -489,6 +490,29 @@ namespace ProsolOnline.Controllers
             catasset.VirtualTagNo = assetvalues.VirtualTagNo;
             catasset.Quantity = assetvalues.Quantity;
 
+            catasset.PMNum = assetvalues.PMNum;
+            catasset.LocationCode = assetvalues.LocationCode;
+            catasset.LocationDesc = assetvalues.LocationDesc;
+            catasset.MaintainedByVendor = assetvalues.MaintainedByVendor;
+            catasset.DlpExpDate = assetvalues.DlpExpDate;
+            catasset.AssetAlias = assetvalues.AssetAlias;
+            catasset.AssetBook = assetvalues.AssetBook;
+            catasset.Importance = assetvalues.Importance;
+            catasset.OwnedByCluster = assetvalues.OwnedByCluster;
+            catasset.OwnedBySubsidiary = assetvalues.OwnedBySubsidiary;
+            catasset.TagMethod = assetvalues.TagMethod;
+            catasset.MovingEquipment = assetvalues.MovingEquipment;
+            catasset.LifeUnit = assetvalues.LifeUnit;
+            catasset.MinLife = assetvalues.MinLife;
+            catasset.MaxLife = assetvalues.MaxLife;
+            catasset.LocationDescPhy = assetvalues.LocationDescPhy;
+            catasset.Sub_FAR = assetvalues.Sub_FAR;
+            catasset.GrantAsset = assetvalues.GrantAsset;
+            catasset.OrgId = assetvalues.OrgId;
+            catasset.LeasedStartDate = assetvalues.LeasedStartDate;
+            catasset.LeasedEndDate = assetvalues.LeasedEndDate;
+            catasset.LeasedFocalPoint = assetvalues.LeasedFocalPoint;
+            catasset.ReportStatus = assetvalues.ReportStatus;
 
             //var Img = new Prosol_AssetImages();
             //if (assetvalues.Images != null)
@@ -1380,6 +1404,7 @@ namespace ProsolOnline.Controllers
                 catasset.Review = assetvalues.Review;
                 catasset.Remarks = assetvalues.Remarks;
                 catasset.Rework_Remarks = assetvalues.Rework_Remarks;
+                catasset.QC_Remarks = assetvalues.QC_Remarks;
                 catasset.assetConditionRemarks = assetvalues.assetConditionRemarks;
                 catasset.AdditionalNotes = assetvalues.AdditionalNotes;
                 catasset.RegNo = assetvalues.RegNo;
@@ -1407,6 +1432,7 @@ namespace ProsolOnline.Controllers
                 catasset.LeasedInfo = assetvalues.LeasedInfo;
                 catasset.ServiceAddress = assetvalues.ServiceAddress;
                 catasset.FormattedAddress = assetvalues.FormattedAddress;
+                catasset.City = assetvalues.City;
                 catasset.StateProvince = assetvalues.StateProvince;
                 catasset.ReceivedBy = assetvalues.ReceivedBy;
                 catasset.ReceiptDate = assetvalues.ReceiptDate;
@@ -1442,6 +1468,30 @@ namespace ProsolOnline.Controllers
                 catasset.CreationDate = assetvalues.CreationDate;
                 catasset.Doc_Availability = assetvalues.Doc_Availability;
                 catasset.VirtualTagNo = assetvalues.VirtualTagNo;
+
+                catasset.PMNum = assetvalues.PMNum;
+                catasset.LocationCode = assetvalues.LocationCode;
+                catasset.LocationDesc = assetvalues.LocationDesc;
+                catasset.MaintainedByVendor = assetvalues.MaintainedByVendor;
+                catasset.DlpExpDate = assetvalues.DlpExpDate;
+                catasset.AssetAlias = assetvalues.AssetAlias;
+                catasset.AssetBook = assetvalues.AssetBook;
+                catasset.Importance = assetvalues.Importance;
+                catasset.OwnedByCluster = assetvalues.OwnedByCluster;
+                catasset.OwnedBySubsidiary = assetvalues.OwnedBySubsidiary;
+                catasset.TagMethod = assetvalues.TagMethod;
+                catasset.MovingEquipment = assetvalues.MovingEquipment;
+                catasset.LifeUnit = assetvalues.LifeUnit;
+                catasset.MinLife = assetvalues.MinLife;
+                catasset.MaxLife = assetvalues.MaxLife;
+                catasset.LocationDescPhy = assetvalues.LocationDescPhy;
+                catasset.Sub_FAR = assetvalues.Sub_FAR;
+                catasset.GrantAsset = assetvalues.GrantAsset;
+                catasset.OrgId = assetvalues.OrgId;
+                catasset.LeasedStartDate = assetvalues.LeasedStartDate;
+                catasset.LeasedEndDate = assetvalues.LeasedEndDate;
+                catasset.LeasedFocalPoint = assetvalues.LeasedFocalPoint;
+                catasset.ReportStatus = assetvalues.ReportStatus;
 
                 //BOM
                 var bom = new BOM_();
@@ -1616,6 +1666,7 @@ namespace ProsolOnline.Controllers
                     proCat.AssetNo = mdl.AssetNo;
                     //proCat.UOM = mdl.UOM;
                     proCat.Rework_Remarks = mdl.Rework_Remarks;
+                    proCat.QC_Remarks = mdl.QC_Remarks;
                     proCat.Rework = mdl.Rework;
                     // proCat.Width = mdl.Width;
                     //proCat.YearOfInstall = mdl.YearOfInstall;
@@ -1773,6 +1824,7 @@ namespace ProsolOnline.Controllers
                     proCat.LeasedInfo = mdl.LeasedInfo;
                     proCat.ServiceAddress = mdl.ServiceAddress;
                     proCat.FormattedAddress = mdl.FormattedAddress;
+                    proCat.City = mdl.City;
                     proCat.StateProvince = mdl.StateProvince;
                     proCat.ReceivedBy = mdl.ReceivedBy;
                     proCat.ReceiptDate = mdl.ReceiptDate;
@@ -1811,6 +1863,30 @@ namespace ProsolOnline.Controllers
                     proCat.Doc_Availability = mdl.Doc_Availability;
                     proCat.VirtualTagNo = mdl.VirtualTagNo;
                     proCat.Quantity = mdl.Quantity;
+
+                    proCat.PMNum = mdl.PMNum;
+                    proCat.LocationCode = mdl.LocationCode;
+                    proCat.LocationDesc = mdl.LocationDesc;
+                    proCat.MaintainedByVendor = mdl.MaintainedByVendor;
+                    proCat.DlpExpDate = mdl.DlpExpDate;
+                    proCat.AssetAlias = mdl.AssetAlias;
+                    proCat.AssetBook = mdl.AssetBook;
+                    proCat.Importance = mdl.Importance;
+                    proCat.OwnedByCluster = mdl.OwnedByCluster;
+                    proCat.OwnedBySubsidiary = mdl.OwnedBySubsidiary;
+                    proCat.TagMethod = mdl.TagMethod;
+                    proCat.MovingEquipment = mdl.MovingEquipment;
+                    proCat.LifeUnit = mdl.LifeUnit;
+                    proCat.MinLife = mdl.MinLife;
+                    proCat.MaxLife = mdl.MaxLife;
+                    proCat.LocationDescPhy = mdl.LocationDescPhy;
+                    proCat.Sub_FAR = mdl.Sub_FAR;
+                    proCat.GrantAsset = mdl.GrantAsset;
+                    proCat.OrgId = mdl.OrgId;
+                    proCat.LeasedStartDate = mdl.LeasedStartDate;
+                    proCat.LeasedEndDate = mdl.LeasedEndDate;
+                    proCat.LeasedFocalPoint = mdl.LeasedFocalPoint;
+                    proCat.ReportStatus = mdl.ReportStatus;
 
                     listdt.Add(proCat);
                 }
@@ -1980,7 +2056,9 @@ namespace ProsolOnline.Controllers
         public JsonResult DownloadTrackCodes()
         {
             var assetno = Request.Form["assetno"];
+            var attr = Request.Form["attr"];
             Session["assetno"] = assetno;
+            Session["attr"] = attr;
 
             string[] codestr;
             List<Prosol_AssetMaster> get_assigndata = new List<Prosol_AssetMaster>();
@@ -2007,6 +2085,7 @@ namespace ProsolOnline.Controllers
         public void TrackloadAssetCodes()
         {
             var assetno = Session["assetno"].ToString();
+            var attr = Session["attr"].ToString();
             string[] codestr;
             List<Prosol_Datamaster> get_assigndata = new List<Prosol_Datamaster>();
             List<Prosol_Datamaster> gd_data = new List<Prosol_Datamaster>();
@@ -2018,8 +2097,13 @@ namespace ProsolOnline.Controllers
                 if (!code_split.Contains(n.ToString().Trim()))
                     code_split.Add(n.ToString().Trim());
             }
+            var res1 = new List<Dictionary<string, object>>();
+            //var res1 = _AssetService.Downloaddatacodes(codestr).ToList();
+            if (attr == "1")
+                res1 = _AssetService.getallattrdatav(codestr).ToList();
+            else
+                res1 = _AssetService.getallattrdata(codestr).ToList();
 
-            var res1 = _AssetService.Downloaddatacodes(codestr).ToList();
             var res2 = _AssetService.Downloadvendordatacodes(codestr).ToList();
 
             DataTable dt = new DataTable();
@@ -3206,72 +3290,79 @@ namespace ProsolOnline.Controllers
             List<Dictionary<string, object>> attRows = new List<Dictionary<string, object>>();
             Dictionary<string, object> aRow;
 
-            rows = _AssetService.getallassetdata(FARId, Role, User, Status, Fromdate, Todate).ToList();
-            var AllMaster = _AssetService.getAllCommonMaster();
-
-            // Process attributes if Attr == 1
-            if (Attr == 1)
+            if (Status == "All")
             {
-                attRows = _AssetService.getallattrdata(FARId, Role, User, Status, Fromdate, Todate).ToList();
-               
+                Attrdownload(Status);
             }
-
-            DataTable dt = new DataTable();
-
-            foreach (IDictionary<string, object> row in rows)
+            else
             {
-                var rw = dt.NewRow();
+                rows = _AssetService.getallassetdata(FARId, Role, User, Status, Fromdate, Todate).ToList();
+                var AllMaster = _AssetService.getAllCommonMaster();
 
-                foreach (KeyValuePair<string, object> entry in row)
+                // Process attributes if Attr == 1
+                if (Attr == 1)
                 {
-                    if (!dt.Columns.Contains(entry.Key.ToString()))
-                    {
-                        dt.Columns.Add(entry.Key);
-                    }
-                    rw[entry.Key] = entry.Value;
+                    attRows = _AssetService.getallattrdata(FARId, Role, User, Status, Fromdate, Todate).ToList();
 
                 }
-                dt.Rows.Add(rw);
-                // dt.Rows.Add(row.Values.ToArray());
-            }
-            DataTable dt1 = new DataTable();
 
-            foreach (IDictionary<string, object> row1 in attRows)
-            {
-                var rw = dt1.NewRow();
+                DataTable dt = new DataTable();
 
-                foreach (KeyValuePair<string, object> entry in row1)
+                foreach (IDictionary<string, object> row in rows)
                 {
-                    if (!dt1.Columns.Contains(entry.Key.ToString()))
+                    var rw = dt.NewRow();
+
+                    foreach (KeyValuePair<string, object> entry in row)
                     {
-                        dt1.Columns.Add(entry.Key);
+                        if (!dt.Columns.Contains(entry.Key.ToString()))
+                        {
+                            dt.Columns.Add(entry.Key);
+                        }
+                        rw[entry.Key] = entry.Value;
+
                     }
-                    rw[entry.Key] = entry.Value;
-
+                    dt.Rows.Add(rw);
+                    // dt.Rows.Add(row.Values.ToArray());
                 }
-                dt1.Rows.Add(rw);
-                // dt.Rows.Add(row.Values.ToArray());
+                DataTable dt1 = new DataTable();
+
+                foreach (IDictionary<string, object> row1 in attRows)
+                {
+                    var rw = dt1.NewRow();
+
+                    foreach (KeyValuePair<string, object> entry in row1)
+                    {
+                        if (!dt1.Columns.Contains(entry.Key.ToString()))
+                        {
+                            dt1.Columns.Add(entry.Key);
+                        }
+                        rw[entry.Key] = entry.Value;
+
+                    }
+                    dt1.Rows.Add(rw);
+                    // dt.Rows.Add(row.Values.ToArray());
+                }
+
+
+                ClosedXML.Excel.XLWorkbook wbook = new ClosedXML.Excel.XLWorkbook();
+                wbook.Worksheets.Add(dt, "Equipments");
+                if (dt1.Rows.Count > 0)
+                    wbook.Worksheets.Add(dt1, "Attributes");
+                HttpResponseBase httpResponse = Response;
+                httpResponse.Clear();
+                httpResponse.ContentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+                httpResponse.AddHeader("content-disposition", "attachment;filename=\"AssetReport.xlsx\"");
+
+                using (MemoryStream memoryStream = new MemoryStream())
+                {
+                    wbook.SaveAs(memoryStream);
+                    memoryStream.WriteTo(httpResponse.OutputStream);
+                    memoryStream.Close();
+                }
+
+                httpResponse.End();
+
             }
-
-
-            ClosedXML.Excel.XLWorkbook wbook = new ClosedXML.Excel.XLWorkbook();
-            wbook.Worksheets.Add(dt, "Equipments");
-            if (dt1.Rows.Count > 0)
-                wbook.Worksheets.Add(dt1, "Attributes");
-            HttpResponseBase httpResponse = Response;
-            httpResponse.Clear();
-            httpResponse.ContentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
-            httpResponse.AddHeader("content-disposition", "attachment;filename=\"AssetReport.xlsx\"");
-
-            using (MemoryStream memoryStream = new MemoryStream())
-            {
-                wbook.SaveAs(memoryStream);
-                memoryStream.WriteTo(httpResponse.OutputStream);
-                memoryStream.Close();
-            }
-
-            httpResponse.End();
-
         }
 
 
@@ -7158,7 +7249,156 @@ namespace ProsolOnline.Controllers
             httpResponse.End();
 
         }
+        public void ReportDownload(string id)
+        {
+            ReportParams data = new ReportParams
+            {
+                FARId = null,
+                Role = null,
+                User = null,
+                Status = id,
+                Fromdate = "01-01-2023",
+                Todate = DateTime.Now.ToString("MM-dd-yyyy")
+            };
 
+            var usr = Convert.ToString(Session["username"]);
+            var res1 = _AssetService.GetAllData(
+                data.FARId, data.Role, data.User, data.Status, data.Fromdate, data.Todate
+            );
+
+            Response.Clear();
+            Response.ContentType = "text/csv";
+            Response.AddHeader("Content-Disposition", "attachment; filename=Items.csv");
+
+            using (var writer = new StreamWriter(Response.OutputStream))
+            {
+                bool headerWritten = false;
+
+                foreach (IDictionary<string, object> row in res1)
+                {
+                    if (!headerWritten)
+                    {
+                        writer.WriteLine(string.Join(",", row.Keys));
+                        headerWritten = true;
+                    }
+
+                    writer.WriteLine(string.Join(",", row.Values.Select(v => "\"" + v?.ToString()?.Replace("\"", "\"\"") + "\"")));
+                }
+            }
+
+            Response.Flush();
+            Response.End();
+        }
+        public void MissingDownload(string id)
+        {
+            ReportParams data = new ReportParams
+            {
+                FARId = null,
+                Role = null,
+                User = null,
+                Status = id,
+                Fromdate = "01-01-2023",
+                Todate = DateTime.Now.ToString("MM-dd-yyyy")
+            };
+
+            var usr = Convert.ToString(Session["username"]);
+            var res1 = _AssetService.GetMissingData();
+
+            Response.Clear();
+            Response.ContentType = "text/csv";
+            Response.AddHeader("Content-Disposition", "attachment; filename=Items.csv");
+
+            using (var writer = new StreamWriter(Response.OutputStream))
+            {
+                bool headerWritten = false;
+
+                foreach (IDictionary<string, object> row in res1)
+                {
+                    if (!headerWritten)
+                    {
+                        writer.WriteLine(string.Join(",", row.Keys));
+                        headerWritten = true;
+                    }
+
+                    writer.WriteLine(string.Join(",", row.Values.Select(v => "\"" + v?.ToString()?.Replace("\"", "\"\"") + "\"")));
+                }
+            }
+
+            Response.Flush();
+            Response.End();
+        }
+
+        public void Attrdownload(string id)
+        {
+            var usr = Convert.ToString(Session["username"]);
+            var res1 = _AssetService.DownloadAttrdata(usr, id).ToList();
+            DataTable dt = new DataTable();
+            foreach (IDictionary<string, object> row in res1)
+            {
+                var rw = dt.NewRow();
+                foreach (KeyValuePair<string, object> entry in row)
+                {
+                    if (!dt.Columns.Contains(entry.Key.ToString()))
+                    {
+                        dt.Columns.Add(entry.Key);
+                    }
+                    rw[entry.Key] = entry.Value;
+                }
+                dt.Rows.Add(rw);
+            }
+            DataTable dt1 = new DataTable();
+            if (id != "All")
+            {
+                string[] lst = new string[0];
+                var res2 = _AssetService.Downloadvendordatacodes(lst).ToList();
+                foreach (IDictionary<string, object> row in res2)
+                {
+                    var rw = dt1.NewRow();
+                    foreach (KeyValuePair<string, object> entry in row)
+                    {
+                        if (!dt1.Columns.Contains(entry.Key.ToString()))
+                        {
+                            dt1.Columns.Add(entry.Key);
+                        }
+                        rw[entry.Key] = entry.Value;
+                    }
+                    dt1.Rows.Add(rw);
+                }
+            }
+            ClosedXML.Excel.XLWorkbook wbook = new ClosedXML.Excel.XLWorkbook();
+            wbook.Worksheets.Add(dt, "ITEM");
+            if (id != "All")
+            {
+                wbook.Worksheets.Add(dt1, "MANUFACTURER");
+            }
+            string fileName = "Items";
+
+            //if (id == "cat")
+            //{
+            //    fileName = "Cat_Items";
+            //}
+            //else if (id == "qc")
+            //{
+            //    fileName = "QC_Items";
+            //}
+            //if (id != "QA")
+            //{
+            //  Prepare the response
+            HttpResponseBase httpResponse = Response;
+            httpResponse.Clear();
+            httpResponse.ContentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+            //httpResponse.AddHeader("content-disposition", "attachment;filename=\"Report.xlsx\"");
+            httpResponse.AddHeader("Content-Disposition", $"attachment; filename=\"{fileName}.xlsx\"");
+            // Flush the workbook to the Response.OutputStream
+            using (MemoryStream memoryStream = new MemoryStream())
+            {
+                wbook.SaveAs(memoryStream);
+                memoryStream.WriteTo(httpResponse.OutputStream);
+                memoryStream.Close();
+            }
+            httpResponse.End();
+
+        }
 
         [Authorize]
         public JsonResult BulkCat_Upload()
@@ -7482,32 +7722,32 @@ namespace ProsolOnline.Controllers
 
 
         //NEW
-        [HttpPost]
-        [ValidateInput(false)]
-        public JsonResult GenerateQRCode(QRRequestModel request)
-        {
-            try
-            {
-                string tagNo;
-                string fileName = _AssetService.GenerateQRCode(request, out tagNo);
+        //[HttpPost]
+        //[ValidateInput(false)]
+        //public JsonResult GenerateQRCode(QRRequestModel request)
+        //{
+        //    try
+        //    {
+        //        string tagNo;
+        //        string fileName = _AssetService.GenerateQRCode(request, out tagNo);
 
-                return Json(new
-                {
-                    success = true,
-                    tagNo,
-                    imageUrl = Url.Content("~/QRImages/" + fileName)
-                });
-            }
-            catch (Exception ex)
-            {
-                // Log exception here
-                return Json(new
-                {
-                    success = false,
-                    error = ex.Message
-                });
-            }
-        }
+        //        return Json(new
+        //        {
+        //            success = true,
+        //            tagNo,
+        //            imageUrl = Url.Content("~/QRImages/" + fileName)
+        //        });
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        // Log exception here
+        //        return Json(new
+        //        {
+        //            success = false,
+        //            error = ex.Message
+        //        });
+        //    }
+        //}
 
 
         //OLD
@@ -7594,7 +7834,8 @@ namespace ProsolOnline.Controllers
                     try
                     {
                         string assetNo = drw.AssetNo;
-                        string tagNo;
+                        //string tagNo;
+                        string tagNo = drw.TagNo;
 
                         var request = new QRRequestModel
                         {
@@ -7602,7 +7843,7 @@ namespace ProsolOnline.Controllers
                             fileName = assetNo + "_VT_" + DateTime.UtcNow.ToString("yyyyMMddHHmmss") + ".png"
                         };
 
-                        string generatedFileName = _AssetService.GenerateQRCode(request, out tagNo);
+                        string generatedFileName = _AssetService.GenerateQRCode(request, ref tagNo);
 
                         resultList.Add(new
                         {
@@ -7800,6 +8041,9 @@ namespace ProsolOnline.Controllers
         //    return Json(result, JsonRequestBehavior.AllowGet);
         //}
 
+
+        //Fixing report
+
     }
 
     public class UsersResult
@@ -7813,5 +8057,15 @@ namespace ProsolOnline.Controllers
     {
         public string Title { get; set; }
         public string Count { get; set; }
+    }
+    public class ReportParams
+    {
+        public string FARId { get; set; }
+        public string Role { get; set; }
+        public string User { get; set; }
+        public string Status { get; set; }
+        public string Fromdate { get; set; }
+        public string Todate { get; set; }
+        public int Attr { get; set; }
     }
 }

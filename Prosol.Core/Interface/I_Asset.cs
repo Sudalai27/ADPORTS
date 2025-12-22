@@ -152,11 +152,16 @@ namespace Prosol.Core.Interface
         int MfrBulkUpload(HttpPostedFileBase file);
         int GetLastRunning(string label);
         bool UpdateRunning(string label, int runNo);
-        string GenerateQRCode(QRRequestModel model, out string tagNo);
+        string GenerateQRCode(QRRequestModel model, ref string tagNo);  
         List<Prosol_AssetBOM> GetBOM(string id);
         List<string> GetAssetValues(string Noun, string Modifier, string Attribute);
         List<Prosol_AssetMaster> BindAll();
         IEnumerable<Prosol_Users> BindUsersByRole(string role);
         int BulkQuantity(HttpPostedFileBase file);
+        List<Dictionary<string, object>> DownloadAttrdata(string username, string status);
+        List<Dictionary<string, object>> GetAllData(string FARId, string Role, string User, string Status, string fromdate, string todate);
+        List<Dictionary<string, object>> GetMissingData();
+        List<Dictionary<string, object>> getallattrdatav(string[] code_split);
+        List<Dictionary<string, object>> getallattrdata(string[] code_split);
     }
 }

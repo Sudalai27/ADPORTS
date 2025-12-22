@@ -910,1065 +910,6 @@ namespace Prosol.Core
         //    return rows;
         //}
 
-        public List<Dictionary<string, object>> getallassetdata(string FARId, string Role, string User, string Status, string fromdate, string todate)
-        {
-            IMongoQuery query = null;
-            var lockObject = new object();
-
-            if (Role == "PV User")
-            {
-                Role = "PVuser";
-                Status = "PV";
-            }
-            else if (Role == "Cataloguer")
-            {
-                Role = "Catalogue";
-                Status = "Catalogue";
-            }
-            else if (Role == "Reviewer")
-            {
-                Role = "Review";
-                Status = "QC";
-            }
-
-            if (!string.IsNullOrEmpty(Role) && Role != "undefined")
-            {
-                if (!string.IsNullOrEmpty(User))
-                {
-                    query = Query.EQ(Role + ".Name", User);
-                }
-            }
-
-            if (!string.IsNullOrEmpty(Status))
-            {
-                query = BuildStatusQuery(query, Status);
-            }
-
-            if (!string.IsNullOrEmpty(fromdate))
-            {
-                query = ApplyDateFilter(query, Status, fromdate, todate);
-            }
-
-            var sort = SortBy.Ascending("UniqueId");
-            string[] str = { "UniqueId", "FixedAssetNo", "SiteId", "AssetNo", "pvAssetNo", "BarcodeNumber", "OldTagNo", "AssetQRCode", "Description", "Parent", "Location", "LocationHierarchy", "ClassificationHierarchyDesc", "AggregatedClassSpecAttr", "Status", "AssetType", "FailureCode", "Priority", "MaintaineBy", "WarrentyExpDate", "Name", "SerialNo", "ModelNo", "ModelYear", "AssCondition", "OwnedBySite", "Manufacturer", "ReportGroup", "Vendor", "PurchasePrice", "InstallDate", "PO_Contract", "LoadCertExpDate", "CalCertExpDate", "CertExpDate", "TrafficCertExpDate", "Ownedby", "Maintainer", "PresentLocation", "Operatedby", "AdditionalNotes", "GIS", "AssetCondition", "AssetImages", "Equipment_Short", "Equipment_Long", "PVuser", "PVstatus", "Catalogue", "Review", "Soureurl", "Remarks", "Rework_Remarks", "ItemStatus" };
-            var fields = Fields.Include(str);
-            var Assetlist = _assetRepository.FindAll(fields, query).ToList();
-
-            //List<Dictionary<string, object>> rows = new List<Dictionary<string, object>>();
-            //Dictionary<string, object> row;
-            var allAttr = _AssetattriRepository.FindAll().ToList();
-
-            var fixedData = new List<Dictionary<string, string>>
-            {
-                new Dictionary<string, string>
-                {
-                    {"Header", "SITEID"},
-                    {"Desc", "Site"},
-                    {"Maximo", "SITEID"},
-                    {"Mandate", "MANDATORY FILLED BY CODA"},
-                    {"Responsible", "FROM ASSET INFO\\FOR NEW ASSET FROM PV OUTPUT REPORT"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "ASSETNUM"},
-                    {"Desc", "Asset number"},
-                    {"Maximo", "ASSETNUM"},
-                    {"Mandate", "MANDATORY FILLED BY CODA"},
-                    {"Responsible", "FROM ASSET INFO\\FOR NEW ASSET NEW TAG NEED TO BE PROVIDE AS PER LOGIC"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "ASSETDESCRIPTION"},
-                    {"Desc", "Asset description"},
-                    {"Maximo", "ASSETDESCRIPTION"},
-                    {"Mandate", "MANDATORY FILLED BY CODA"},
-                    {"Responsible", "FROM OUTPUT REPORT"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "ASSETLONGDESCRIPTION"},
-                    {"Desc", "Asset long description"},
-                    {"Maximo", "ASSETLONGDESCRIPTION"},
-                    {"Mandate", "MANDATORY FILLED BY CODA"},
-                    {"Responsible", "FROM OUTPUT REPORT"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "STATUS"},
-                    {"Desc", "Asset Status"},
-                    {"Maximo", "STATUS"},
-                    {"Mandate", "MANDATORY FILLED BY CODA"},
-                    {"Responsible", "FROM OUTPUT REPORT"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "ASSETTYPE"},
-                    {"Desc", "Type of asset"},
-                    {"Maximo", "ASSETTYPE"},
-                    {"Mandate", "MANDATORY FILLED BY CODA"},
-                    {"Responsible", "FROM OUTPUT REPORT"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "SOURCESYSID"},
-                    {"Desc", "Source System ID"},
-                    {"Maximo", "SOURCESYSID"},
-                    {"Mandate", "EXISTING DATA WILL REMAIN"},
-                    {"Responsible", "AVAILABLE IN ASSET INFO/NEED TO CHECK/CONFIRM"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "PARENT"},
-                    {"Desc", "Asset Parent"},
-                    {"Maximo", "PARENT"},
-                    {"Mandate", "EXISTING DATA WILL REMAIN"},
-                    {"Responsible", "AVAILABLE IN ASSET INFO"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "LOCATION"},
-                    {"Desc", "Asset Location"},
-                    {"Maximo", "LOCATION"},
-                    {"Mandate", "MANDATORY FILLED BY CODA"},
-                    {"Responsible", "FROM PV"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "LOCATION_DESCRIPTION"},
-                    {"Desc", "Asset Location Description"},
-                    {"Maximo", "LOCATION_DESCRIPTION"},
-                    {"Mandate", "MANDATORY FILLED BY CODA"},
-                    {"Responsible", "FROM ASSET INFO"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "LOCATION_HIERARCHY"},
-                    {"Desc", "Asset Location Hierarchy"},
-                    {"Maximo", "LOCATION_HIERARCHY"},
-                    {"Mandate", "MANDATORY FILLED BY CODA"},
-                    {"Responsible", "FROM ASSET INFO"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "FAILURECODE"},
-                    {"Desc", "Asset Failure Code"},
-                    {"Maximo", "FAILURECODE"},
-                    {"Mandate", "MANDATORY FILLED BY CODA"},
-                    {"Responsible", "FROM ASSET INFO"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "MAINTAINEDBY"},
-                    {"Desc", "Vendor responsible for maintaining this asset"},
-                    {"Maximo", "MAINTAINEDBY"},
-                    {"Mandate", "MANDATORY FILLED BY CODA"},
-                    {"Responsible", "FROM ASSET INFO"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "OPERATEDBY"},
-                    {"Desc", "Company operating the asset"},
-                    {"Maximo", "OPERATEDBY"},
-                    {"Mandate", "MANDATORY FILLED BY CODA"},
-                    {"Responsible", "FROM ASSET INFO"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "BINNUM"},
-                    {"Desc", "Asset Bin"},
-                    {"Maximo", "BINNUM"},
-                    {"Mandate", "EXISTING DATA WILL REMAIN"},
-                    {"Responsible", "AVAILABLE IN ASSET INFO"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "ITEMNUM"},
-                    {"Desc", "Rotating Item"},
-                    {"Maximo", "ITEMNUM"},
-                    {"Mandate", "EXISTING DATA WILL REMAIN"},
-                    {"Responsible", "AVAILABLE IN ASSET INFO"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "CONDITIONCODE"},
-                    {"Desc", "Condition Code of the asset"},
-                    {"Maximo", "CONDITIONCODE"},
-                    {"Mandate", "MANDATORY FILLED BY CODA"},
-                    {"Responsible", "FROM ASSET INFO"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "ITEMTYPE"},
-                    {"Desc", "Item Type"},
-                    {"Maximo", "ITEMTYPE"},
-                    {"Mandate", "MANDATORY FILLED BY CODA"},
-                    {"Responsible", "FROM ASSET INFO"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "TOOLRATE"},
-                    {"Desc", "Tool Rate"},
-                    {"Maximo", "TOOLRATE"},
-                    {"Mandate", "EXISTING DATA WILL REMAIN"},
-                    {"Responsible", "AVAILABLE IN ASSET INFO"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "ASSETTAG"},
-                    {"Desc", "Asset Tag Number"},
-                    {"Maximo", "ASSETTAG"},
-                    {"Mandate", "MANDATORY FILLED BY CODA"},
-                    {"Responsible", "ASSET QR CODE"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "ASSCOND"},
-                    {"Desc", "Asset Condition"},
-                    {"Maximo", "ASSCOND"},
-                    {"Mandate", "MANDATORY FILLED BY CODA"},
-                    {"Responsible", "FROM ASSET INFO"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "PMNUM"},
-                    {"Desc", "PM Number"},
-                    {"Maximo", "PMNUM"},
-                    {"Mandate", "EXISTING DATA WILL REMAIN"},
-                    {"Responsible", "AVAILABLE IN ASSET INFO"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "MAINTENANCE_EXCEPTION"},
-                    {"Desc", "Maintenance Exception"},
-                    {"Maximo", "MAINTENANCE_EXCEPTION"},
-                    {"Mandate", "EXISTING DATA WILL REMAIN"},
-                    {"Responsible", "FROM ASSET INFO"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "DEFAULTREPFACSITEID"},
-                    {"Desc", "Site for Repair Facility"},
-                    {"Maximo", "DEFAULTREPFACSITEID"},
-                    {"Mandate", "EXISTING DATA WILL REMAIN"},
-                    {"Responsible", "FROM ASSET INFO"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "COMMISION DATE"},
-                    {"Desc", "Commission Date"},
-                    {"Maximo", "INSTALLDATE"},
-                    {"Mandate", "EXISTING DATA WILL REMAIN"},
-                    {"Responsible", "FROM ASSET INFO"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "CALENDAR"},
-                    {"Desc", "Calendar Code"},
-                    {"Maximo", "CALNUM"},
-                    {"Mandate", "MANDATORY FILLED BY CODA"},
-                    {"Responsible", "FROM ASSET INFO"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "SHIFT"},
-                    {"Desc", "Shift of the calendar"},
-                    {"Maximo", "SHIFT"},
-                    {"Mandate", "MANDATORY FILLED BY CODA"},
-                    {"Responsible", "FROM PV"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "FAILURE_CONSEQUENCE"},
-                    {"Desc", "Failure Consequence"},
-                    {"Maximo", "FAILURE_CONSEQUENCE"},
-                    {"Mandate", "MANDATORY FILLED BY CODA"},
-                    {"Responsible", "FROM ASSET INFO"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "FAILURE_LIKELIHOOD"},
-                    {"Desc", "Failure Likelihood"},
-                    {"Maximo", "FAILURE_LIKELIHOOD"},
-                    {"Mandate", "MANDATORY FILLED BY CODA"},
-                    {"Responsible", "FROM ASSET INFO"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "CRITICALITYRANGE"},
-                    {"Desc", "Criticality Range"},
-                    {"Maximo", "CRITICALITYRANGE"},
-                    {"Mandate", "MANDATORY FILLED BY CODA"},
-                    {"Responsible", "FROM ASSET INFO"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "CRITICALITY"},
-                    {"Desc", "Criticality"},
-                    {"Maximo", "CRITICALITY"},
-                    {"Mandate", "MANDATORY FILLED BY CODA"},
-                    {"Responsible", "FROM ASSET INFO"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "REPORTGROUP"},
-                    {"Desc", "Report Group"},
-                    {"Maximo", "REPORTGROUP"},
-                    {"Mandate", "MANDATORY FILLED BY CODA"},
-                    {"Responsible", "FROM ASSET INFO"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "OPEN_GL_ACCOUNT"},
-                    {"Desc", "GL Account for repair and maintenance work"},
-                    {"Maximo", "GLACCOUNT"},
-                    {"Mandate", "EXISTING DATA WILL REMAIN"},
-                    {"Responsible", "FORM ASSET INFO"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "CAPEXGLACCOUNT"},
-                    {"Desc", "GL Account for modification work"},
-                    {"Maximo", "CAPEXGLACCOUNT"},
-                    {"Mandate", "EXISTING DATA WILL REMAIN"},
-                    {"Responsible", "FORM ASSET INFO"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "ORACLE_FIXED_ASSETNUM"},
-                    {"Desc", "The corresponding fixed asset number used in Oracle financial system."},
-                    {"Maximo", "FIXEDASSETNUM"},
-                    {"Mandate", "MANDATORY FILLED BY CODA"},
-                    {"Responsible", "FROM ASSET INFO/NEED TO CHECK & CONFIRM"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "SERIALNUM"},
-                    {"Desc", "Asset Serial Number"},
-                    {"Maximo", "SERIALNUM"},
-                    {"Mandate", "MANDATORY FILLED BY CODA"},
-                    {"Responsible", "FROM OUTPUT REPORT"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "MODELNUM"},
-                    {"Desc", "The model number of the asset"},
-                    {"Maximo", "MODELNUM"},
-                    {"Mandate", "MANDATORY FILLED BY CODA"},
-                    {"Responsible", "FROM OUTPUT REPORT"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "MODELYEAR"},
-                    {"Desc", "The year of the model."},
-                    {"Maximo", "MODELYEAR"},
-                    {"Mandate", "MANDATORY FILLED BY CODA"},
-                    {"Responsible", "FROM OUTPUT REPORT"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "REGNO"},
-                    {"Desc", "Reg No"},
-                    {"Maximo", "REGNO"},
-                    {"Mandate", "OPTIONAL FILLED BY CODA"},
-                    {"Responsible", "FORM ASSET INFO"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "EQUIPMENT_REPLACED"},
-                    {"Desc", "The asset number of the equipment which this asset is replacing."},
-                    {"Maximo", "EQREPLACED"},
-                    {"Mandate", "EXISTING DATA WILL REMAIN"},
-                    {"Responsible", "FORM ASSET INFO"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "LEGACYASSETNUM"},
-                    {"Desc", "Asset number of this asset in the previous Asset Management system"},
-                    {"Maximo", "LEGACYASSETNUM"},
-                    {"Mandate", "EXISTING DATA WILL REMAIN"},
-                    {"Responsible", "FORM ASSET INFO"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "OWNEDBYSITE"},
-                    {"Desc", "Owned By"},
-                    {"Maximo", "OWNEDBYSITE"},
-                    {"Mandate", "MANDATORY FILLED BY CODA"},
-                    {"Responsible", "FORM ASSET INFO"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "OWNERSHIPTYPE"},
-                    {"Desc", "Ownership Type"},
-                    {"Maximo", "OWNERSHIPTYPE"},
-                    {"Mandate", "EXISTING DATA WILL REMAIN"},
-                    {"Responsible", "FORM ASSET INFO"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "LEASED_INFO"},
-                    {"Desc", "Leased Info"},
-                    {"Maximo", "LEASED_INFO"},
-                    {"Mandate", "EXISTING DATA WILL REMAIN"},
-                    {"Responsible", "FORM ASSET INFO"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "SERVICE_ADDRESS"},
-                    {"Desc", "The address code identifies a service address. It must be unique by site for each service address."},
-                    {"Maximo", "SADDRESSCODE"},
-                    {"Mandate", "EXISTING DATA WILL REMAIN"},
-                    {"Responsible", "FORM ASSET INFO"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "FORMATTEDADDRESS"},
-                    {"Desc", "This address is formatted according to the map provider's requirements and is updated when a location is found on the map tab."},
-                    {"Maximo", "SERVICEADDRESS.FORMATTEDADDRESS"},
-                    {"Mandate", "EXISTING DATA WILL REMAIN"},
-                    {"Responsible", "FORM ASSET INFO"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "CITY"},
-                    {"Desc", "The city of the service address."},
-                    {"Maximo", "SERVICEADDRESS.CITY"},
-                    {"Mandate", "EXISTING DATA WILL REMAIN"},
-                    {"Responsible", "FORM ASSET INFO"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "STATEPROVINCE"},
-                    {"Desc", "The state or the province of the service address."},
-                    {"Maximo", "SERVICEADDRESS.STATEPROVINCE"},
-                    {"Mandate", "EXISTING DATA WILL REMAIN"},
-                    {"Responsible", "FORM ASSET INFO"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "VENDOR"},
-                    {"Desc", "Manufacturer-Vendor Code"},
-                    {"Maximo", "VENDOR"},
-                    {"Mandate", "EXISTING DATA WILL REMAIN"},
-                    {"Responsible", "FORM ASSET INFO"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "NAME"},
-                    {"Desc", "Company Name"},
-                    {"Maximo", "COMPANY.NAME"},
-                    {"Mandate", "EXISTING DATA WILL REMAIN"},
-                    {"Responsible", "FORM ASSET INFO"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "MANUFACTURER"},
-                    {"Desc", "Manufacturer Number"},
-                    {"Maximo", "MANUFACTURER"},
-                    {"Mandate", "EXISTING DATA WILL REMAIN"},
-                    {"Responsible", "FORM ASSET INFO"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "RECEIVEDBY"},
-                    {"Desc", "Received by"},
-                    {"Maximo", "RECEIVEDBY"},
-                    {"Mandate", "EXISTING DATA WILL REMAIN"},
-                    {"Responsible", "FORM ASSET INFO"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "RECEIPTDATE"},
-                    {"Desc", "Receipt date"},
-                    {"Maximo", "RECEIPTDATE"},
-                    {"Mandate", "EXISTING DATA WILL REMAIN"},
-                    {"Responsible", "FORM ASSET INFO"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "PHYSICAL_INSPECTION_DATE"},
-                    {"Desc", "Physical Inspection Date"},
-                    {"Maximo", "INSPECTIONDATE"},
-                    {"Mandate", "EXISTING DATA WILL REMAIN"},
-                    {"Responsible", "FROM OUTPUT REPORT"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "WARRANTYEXPDATE"},
-                    {"Desc", "Warranty Expiration Date"},
-                    {"Maximo", "WARRANTYEXPDATE"},
-                    {"Mandate", "EXISTING DATA WILL REMAIN"},
-                    {"Responsible", "FROM ASSET INFO"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "LOADCERTEXPDATE"},
-                    {"Desc", "Load Certification Expiry Date"},
-                    {"Maximo", "LOADCERTEXPDATE"},
-                    {"Mandate", "EXISTING DATA WILL REMAIN"},
-                    {"Responsible", "FROM ASSET INFO"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "TRAFFICCERTEXPDATE"},
-                    {"Desc", "Traffic Certificate Expiry Date"},
-                    {"Maximo", "TRAFFICCERTEXPDATE"},
-                    {"Mandate", "OPTIONAL FILLED BY CODA"},
-                    {"Responsible", "FROM DOCUMENT(IF AVAILABLE) OR EXISTING DATA"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "CALCERTEXPDATE"},
-                    {"Desc", "Calibration Certificate Expiry Date"},
-                    {"Maximo", "CALCERTEXPDATE"},
-                    {"Mandate", "OPTIONAL FILLED BY CODA"},
-                    {"Responsible", "FROM DOCUMENT(IF AVAILABLE) OR EXISTING DATA"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "EXPECTEDLIFE"},
-                    {"Desc", "Expected life of the asset, expressed in years. This value is based on the typical useful life recommended by the manufacturer or industry standards."},
-                    {"Maximo", "EXPECTEDLIFE"},
-                    {"Mandate", "EXISTING DATA WILL REMAIN"},
-                    {"Responsible", "FORM ASSET INFO"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "ESTIMATED_EOL"},
-                    {"Desc", "The date when the asset reaches its end of life. This is based on the condition of the asset."},
-                    {"Maximo", "ESTIMATED_EOL"},
-                    {"Mandate", "EXISTING DATA WILL REMAIN"},
-                    {"Responsible", "FORM ASSET INFO"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "PURCHASEPRICE"},
-                    {"Desc", "The purchase price of the asset."},
-                    {"Maximo", "PURCHASEPRICE"},
-                    {"Mandate", "EXISTING DATA WILL REMAIN"},
-                    {"Responsible", "FORM ASSET INFO"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "PURCHASEDATE"},
-                    {"Desc", "The purchase date of the asset."},
-                    {"Maximo", "PURCHASEDATE"},
-                    {"Mandate", "EXISTING DATA WILL REMAIN"},
-                    {"Responsible", "FORM ASSET INFO"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "REPLACECOST"},
-                    {"Desc", "Replacement cost of the asset."},
-                    {"Maximo", "REPLACECOST"},
-                    {"Mandate", "EXISTING DATA WILL REMAIN"},
-                    {"Responsible", "FORM ASSET INFO"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "POCONTRACT"},
-                    {"Desc", "The Purchase Order Contract associated with the asset."},
-                    {"Maximo", "POCONTRACT"},
-                    {"Mandate", "MANDATORY FILLED BY CODA"},
-                    {"Responsible", "FROM ASSET INFO/NEED TO CHECK & CONFIRM"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "TOTALCOST"},
-                    {"Desc", "The total cost of the asset."},
-                    {"Maximo", "TOTALCOST"},
-                    {"Mandate", "EXISTING DATA WILL REMAIN"},
-                    {"Responsible", "FORM ASSET INFO"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "YTDCOST"},
-                    {"Desc", "The year-to-date cost of maintaining or operating the asset."},
-                    {"Maximo", "YTDCOST"},
-                    {"Mandate", "EXISTING DATA WILL REMAIN"},
-                    {"Responsible", "FORM ASSET INFO"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "BUDGETCOST"},
-                    {"Desc", "The budgeted cost of work for the year."},
-                    {"Maximo", "BUDGETCOST"},
-                    {"Mandate", "EXISTING DATA WILL REMAIN"},
-                    {"Responsible", "FORM ASSET INFO"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "MANAGEBY"},
-                    {"Desc", "Indicates who manages the asset."},
-                    {"Maximo", "MANAGEBY"},
-                    {"Mandate", "EXISTING DATA WILL REMAIN"},
-                    {"Responsible", "FORM ASSET INFO"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "DAILYTARGET"},
-                    {"Desc", "Daily operational target for the asset."},
-                    {"Maximo", "DAILYTARGET"},
-                    {"Mandate", "EXISTING DATA WILL REMAIN"},
-                    {"Responsible", "FORM ASSET INFO"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "COMMENTS"},
-                    {"Desc", "Additional comments or notes related to the asset."},
-                    {"Maximo", "COMMENTS"},
-                    {"Mandate", "EXISTING DATA WILL REMAIN"},
-                    {"Responsible", "FORM ASSET INFO"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "INSURANCECAT"},
-                    {"Desc", "Insurance Category"},
-                    {"Maximo", "INSURANCECAT"},
-                    {"Mandate", "EXISTING DATA WILL REMAIN"},
-                    {"Responsible", "FROM ASSET INFO/CROSSCHECK WITH DOCUMENT"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "INSURANCENUM"},
-                    {"Desc", "Insurance Number"},
-                    {"Maximo", "INSURANCENUM"},
-                    {"Mandate", "EXISTING DATA WILL REMAIN"},
-                    {"Responsible", "FROM ASSET INFO/CROSSCHECK WITH DOCUMENT"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "INSURANCEPREMRATE"},
-                    {"Desc", "Insurance Premium Rate"},
-                    {"Maximo", "INSURANCEPREMRATE"},
-                    {"Mandate", "EXISTING DATA WILL REMAIN"},
-                    {"Responsible", "FROM ASSET INFO/CROSSCHECK WITH DOCUMENT"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "INSURANCEPREMCOSTYEAR"},
-                    {"Desc", "Insurance Premium Cost per Year"},
-                    {"Maximo", "INSURANCEPREMCOSTYEAR"},
-                    {"Mandate", "EXISTING DATA WILL REMAIN"},
-                    {"Responsible", "FROM ASSET INFO/CROSSCHECK WITH DOCUMENT"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "INSURANCESTARTDATE"},
-                    {"Desc", "Insurance Start Date"},
-                    {"Maximo", "INSURANCESTARTDATE"},
-                    {"Mandate", "EXISTING DATA WILL REMAIN"},
-                    {"Responsible", "FROM ASSET INFO/CROSSCHECK WITH DOCUMENT"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "INSURANCEENDDATE"},
-                    {"Desc", "Insurance End Date"},
-                    {"Maximo", "INSURANCEENDDATE"},
-                    {"Mandate", "EXISTING DATA WILL REMAIN"},
-                    {"Responsible", "FROM ASSET INFO/CROSSCHECK WITH DOCUMENT"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "STATUSDATE"},
-                    {"Desc", "Asset Status Date"},
-                    {"Maximo", "STATUSDATE"},
-                    {"Mandate", "EXISTING DATA WILL REMAIN"},
-                    {"Responsible", "FROM ASSET INFO"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "TOTDOWNTIME"},
-                    {"Desc", "Total Downtime"},
-                    {"Maximo", "TOTDOWNTIME"},
-                    {"Mandate", "EXISTING DATA WILL REMAIN"},
-                    {"Responsible", "FROM ASSET INFO"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "CHANGEBY"},
-                    {"Desc", "Last Modified By"},
-                    {"Maximo", "CHANGEBY"},
-                    {"Mandate", "EXISTING DATA WILL REMAIN"},
-                    {"Responsible", "FROM ASSET INFO"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "CHANGEDATE"},
-                    {"Desc", "Last Modified Date"},
-                    {"Maximo", "CHANGEDATE"},
-                    {"Mandate", "EXISTING DATA WILL REMAIN"},
-                    {"Responsible", "FROM ASSET INFO"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "SLA_GROSSRHMOVE"},
-                    {"Desc", "Gross Running Hour / Move"},
-                    {"Maximo", "SLA_GROSSRHMOVE"},
-                    {"Mandate", "OPTIONAL FILLED BY CODA(RCM)"},
-                    {"Responsible", "RCM"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "SLA_MTBF"},
-                    {"Desc", "SLA – MMBF / MTBF"},
-                    {"Maximo", "SLA_MTBF"},
-                    {"Mandate", "OPTIONAL FILLED BY CODA(RCM)"},
-                    {"Responsible", "RCM"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "SLA_MANMINRHMOVE"},
-                    {"Desc", "SLA – Man Minutes / Running Hour / Move"},
-                    {"Maximo", "SLA_MANMINRHMOVE"},
-                    {"Mandate", "OPTIONAL FILLED BY CODA(RCM)"},
-                    {"Responsible", "RCM"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "SLA_SRVCOSTRHMOVE"},
-                    {"Desc", "Service Cost / Running Hour / Move"},
-                    {"Maximo", "SLA_SRVCOSTRHMOVE"},
-                    {"Mandate", "EXISTING DATA WILL REMAIN"},
-                    {"Responsible", "FROM ASSET INFO"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "TOTAL_MAINTAINENANCE_COST"},
-                    {"Desc", "SLA - Total Maintenance Cost"},
-                    {"Maximo", "SLA_MAINTCOST"},
-                    {"Mandate", "EXISTING DATA WILL REMAIN"},
-                    {"Responsible", "FROM ASSET INFO"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "TOTAL_MAINTAINENANCE_COST_PERHR"},
-                    {"Desc", "Total Maintenance Cost / Running Hour or Move"},
-                    {"Maximo", "SLA_MAINCOSTRHMOVE"},
-                    {"Mandate", "EXISTING DATA WILL REMAIN"},
-                    {"Responsible", "FROM ASSET INFO"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "SLA_RELIABILITY"},
-                    {"Desc", "SLA – Reliability %"},
-                    {"Maximo", "SLA_RELIABILITY"},
-                    {"Mandate", "OPTIONAL FILLED BY CODA(RCM)"},
-                    {"Responsible", "RCM"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "SLA_KEYGROSSPROD"},
-                    {"Desc", "SLA Opp key gross/ Net prod"},
-                    {"Maximo", "SLA_KEYGROSSPROD"},
-                    {"Mandate", "EXISTING DATA WILL REMAIN"},
-                    {"Responsible", "FROM ASSET INFO"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "NET_RUNNING"},
-                    {"Desc", "Net Running Hour / Move"},
-                    {"Maximo", "SLA_RHMOVE"},
-                    {"Mandate", "EXISTING DATA WILL REMAIN"},
-                    {"Responsible", "FROM ASSET INFO"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "SLA_PARTCOSTRHMOVE"},
-                    {"Desc", "Parts Cost / Running Hour / Move"},
-                    {"Maximo", "SLA_PARTCOSTRHMOVE"},
-                    {"Mandate", "EXISTING DATA WILL REMAIN"},
-                    {"Responsible", "FROM ASSET INFO"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "CAL_INDICATOR"},
-                    {"Desc", "SLA Calculation Indicator"},
-                    {"Maximo", "SLA_IND"},
-                    {"Mandate", "EXISTING DATA WILL REMAIN"},
-                    {"Responsible", "FROM ASSET INFO"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "CLASSIFICATION"},
-                    {"Desc", "Classification description based on asset class structure id"},
-                    {"Maximo", "CLASSSTRUCTUREID"},
-                    {"Mandate", "MANDATORY FILLED BY CODA"},
-                    {"Responsible", "FROM OUTPUT REPORT"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "CREATIONDATE"},
-                    {"Desc", "Asset creation date from PLUSCASSETSTATUS (changedate)"},
-                    {"Maximo", "PLUSCASSETSTATUS.CREATIONDATE"},
-                    {"Mandate", "EXISTING DATA WILL REMAIN"},
-                    {"Responsible", "FROM ASSET INFO"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "DEFECTS LIABILITY PERIOD EXPIRY DATE"},
-                    {"Desc", "Defects Liability Period Expiry Date"},
-                    {"Maximo", "DLPEXPDATE"},
-                    {"Mandate", "MANDATORY FILLED BY CODA"},
-                    {"Responsible", "FROM OUTPUT REPORT"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "Present Location"},
-                    {"Desc", "Present Location"},
-                    {"Maximo", "Present Location"},
-                    {"Mandate", "MANDATORY FILLED BY CODA"},
-                    {"Responsible", "FROM OUTPUT REPORT"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "GIS Coordinates"},
-                    {"Desc", "GIS Coordinates"},
-                    {"Maximo", "GIS Coordinates"},
-                    {"Mandate", "OPTIONAL FILLED BY CODA"},
-                    {"Responsible", "FROM OUTPUT REPORT"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "Existing Barcode"},
-                    {"Desc", "Existing Barcode"},
-                    {"Maximo", "Existing Barcode"},
-                    {"Mandate", "MANDATORY FILLED BY CODA"},
-                    {"Responsible", "FROM OUTPUT REPORT"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "Coda Unique ID"},
-                    {"Desc", "Coda Unique ID"},
-                    {"Maximo", "Coda Unique ID"},
-                    {"Mandate", "INTERNAL"},
-                    {"Responsible", "INTERNAL"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "STATUS"},
-                    {"Desc", "Status"},
-                    {"Maximo", "STATUS"},
-                    {"Mandate", "INTERNAL"},
-                    {"Responsible", "INTERNAL"}
-                },
-                new Dictionary<string, string>
-                {
-                    {"Header", "NEW ASSET NO.(PROPOSAL)"},
-                    {"Desc", "New Asset Number Proposal"},
-                    {"Maximo", "NEW ASSET NO.(PROPOSAL)"},
-                    {"Mandate", "INTERNAL"},
-                    {"Responsible", "INTERNAL"}
-                },
-            };
-
-
-            var rows = new List<Dictionary<string, object>>();
-
-            foreach (var key in new[] { "Desc", "Header", "Mandate" })
-            {
-                rows.Add(fixedData.ToDictionary(item => item["Header"], item => (object)item[key]));
-            }
-
-            System.Threading.Tasks.Parallel.ForEach(Assetlist, cde =>
-            {
-
-                var row = new Dictionary<string, object>();
-
-                var assetNo = cde.AssetNo ?? "";
-                var pvAssetNo = (cde.pvAssetNo != null && cde.pvAssetNo != assetNo) ? cde.pvAssetNo : "";
-
-                row.Add("SITEID", cde.SiteId);
-                row.Add("ASSETNUM", assetNo);
-                row.Add("ASSETDESCRIPTION", cde.Description ?? "");
-                row.Add("ASSETLONGDESCRIPTION", cde.Description_ ?? "");
-                row.Add("STATUS", cde.Status ?? "");
-                row.Add("ASSETTYPE", cde.AssetType ?? "");
-                row.Add("SOURCESYSID", cde.SourceId ?? "");
-                row.Add("PARENT", cde.Parent ?? "");
-                row.Add("LOCATION", cde.Location ?? "");
-                row.Add("LOCATION_DESCRIPTION", cde.LocationHierarchy ?? "");
-                row.Add("LOCATION_HIERARCHY", cde.LocationHierarchy ?? "");
-                row.Add("FAILURECODE", cde.FailureCode ?? "");
-                row.Add("MAINTAINEDBY", cde.MaintaineBy ?? "");
-                row.Add("OPERATEDBY", cde.Operatedby ?? "");
-                row.Add("BINNUM", cde.BinNo ?? "");
-                row.Add("ITEMNUM", cde.ItemNo ?? "");
-                row.Add("CONDITIONCODE", cde.ConditionCode ?? "");
-                row.Add("ITEMTYPE", cde.ItemType ?? "");
-                row.Add("TOOLRATE", cde.ToolRate ?? "");
-                row.Add("ASSETTAG", cde.AssetQRCode ?? "");
-                row.Add("ASSCOND", (cde.AssCondition != null && cde.AssCondition != "Excellent") ? cde.AssCondition : "");
-                row.Add("PMNUM", "");
-                row.Add("MAINTENANCE_EXCEPTION", cde.Maintain_Exception);
-                row.Add("DEFAULTREPFACSITEID", cde.DefaultRepSideId);
-                row.Add("COMMISION DATE", cde.InstallDate);
-                row.Add("CALENDAR", cde.Calendar);
-                row.Add("SHIFT", cde.Shift);
-                row.Add("FAILURE_CONSEQUENCE", cde.Failure_Consequence);
-                row.Add("FAILURE_LIKELIHOOD", cde.Failure_Hood);
-                row.Add("Unique ID", cde.UniqueId);
-                row.Add("Fixedassetnum(FAR ID)", cde.FixedAssetNo ?? "");
-                row.Add("PV Asset Number", pvAssetNo);
-                row.Add("Existing BarCode(Non-Readable)", cde.BarcodeNumber ?? "");
-                row.Add("Old Asset Barcode(Readable)", cde.OldTagNo ?? "");
-                row.Add("Classificationhierarchy", cde.ClassificationHierarchyDesc ?? "");
-                row.Add("Aggregatedclassspecattributes", cde.AggregatedClassSpecAttr ?? "");
-                row.Add("Asset Status", cde.Status ?? "");
-                row.Add("Priority", cde.Priority ?? "");
-                row.Add("Warrantyexpdate", cde.WarrentyExpDate ?? "");
-                row.Add("Name", cde.Name ?? "");
-                row.Add("Serial No", cde.SerialNo ?? "");
-                row.Add("Model No", cde.ModelNo ?? "");
-                row.Add("Model Year", cde.ModelYear ?? "");
-                row.Add("OwnedBySite", cde.OwnedBySite ?? "");
-                row.Add("Manufacturer", cde.Manufacturer ?? "");
-                row.Add("ReportGroup", cde.ReportGroup ?? "");
-                row.Add("Vendor", cde.Vendor ?? "");
-                row.Add("PurchasePrice", cde.PurchasePrice ?? "");
-                row.Add("InstallDate", cde.InstallDate ?? "");
-                row.Add("PO Contract", cde.PO_Contract ?? "");
-                row.Add("Loadcertexpdate", cde.LoadCertExpDate ?? "");
-                row.Add("Calcertexpdate", cde.CalCertExpDate ?? "");
-                row.Add("Certexpdate", cde.CertExpDate ?? "");
-                row.Add("Trafficcertexpdate", cde.TrafficCertExpDate ?? "");
-                row.Add("Ownedby", cde.Ownedby ?? "");
-                row.Add("Maintaineby", cde.Maintainer ?? "");
-                row.Add("Present Location", cde.PresentLocation ?? "");
-                row.Add("Additional Notes", cde.AdditionalNotes ?? "");
-
-                if (cde.GIS != null && !string.IsNullOrEmpty(cde.GIS.LongitudeStart))
-                {
-                    cde.GIS.LongitudeStart = cde.GIS.LongitudeStart.Replace('W', 'E');
-                    row.Add("Location Coordinates", cde.GIS.LongitudeStart + "," + (cde.GIS.LattitudeStart ?? ""));
-                }
-                else
-                {
-                    row.Add("Location Coordinates", "");
-                }
-
-                // Simplified asset condition logic
-                string pvCond = "";
-                if (cde.AssetCondition != null)
-                {
-                    if (cde.AssetCondition.Rank == "7") pvCond = "Excellent";
-                    else if (cde.AssetCondition.Rank == "6") pvCond = "Very Good";
-                    else if (cde.AssetCondition.Rank == "4" || cde.AssetCondition.Rank == "5") pvCond = "Good";
-                    else if (cde.AssetCondition.Rank == "2" || cde.AssetCondition.Rank == "3") pvCond = "Poor";
-                    else if (cde.AssetCondition.Rank == "1") pvCond = "Very Poor";
-
-                    if (cde.AssetCondition.Leakage == "Medium") pvCond = "Good";
-                    if (cde.AssetCondition.Damage == "High" && cde.AssetCondition.Corrosion == "High") pvCond = "Very Poor";
-                    if (cde.AssetCondition.Corrosion == "No" && cde.AssetCondition.Leakage == "No" &&
-                        cde.AssetCondition.Vibration == "No" && cde.AssetCondition.Temparature == "No" &&
-                        cde.AssetCondition.Damage == "No" && cde.AssetCondition.Smell == "No" &&
-                        cde.AssetCondition.Noise == "No") pvCond = "Excellent";
-                }
-
-                row.Add("PV Asset Condition", pvCond);
-
-                row.Add("Nameplate Text", cde.AssetImages != null && cde.AssetImages.NamePlateText != null && cde.AssetImages.NamePlateText.Length >= 1 ? cde.AssetImages.NamePlateText[0] : "");
-
-                //var classification = GetAttributeInfo(cde.UniqueId);
-                var classification = allAttr.Find(i => i.UniqueId == cde.UniqueId);
-
-                if (classification != null)
-                {
-                    string nm = "";
-                    if (!string.IsNullOrEmpty(classification.Noun) && !string.IsNullOrEmpty(classification.Modifier))
-                    {
-                        nm = classification.Noun + "," + classification.Modifier;
-                    }
-                    else if (!string.IsNullOrEmpty(classification.Noun) && (string.IsNullOrEmpty(classification.Modifier) || classification.Modifier == "--"))
-                    {
-                        nm = classification.Noun;
-                    }
-                    row.Add("Classificationid", nm);
-                }
-                else
-                {
-                    row.Add("Classificationid", "");
-                }
-
-                row.Add("Short Desc", cde.Equipment_Short ?? "");
-                row.Add("Long Desc", cde.Equipment_Long ?? "");
-                row.Add("PV", cde.PVuser != null ? cde.PVuser.Name : "");
-
-                if (cde.PVstatus == "Completed" && cde.PVuser != null && cde.PVuser.UpdatedOn != null)
-                {
-                    DateTime date1 = DateTime.Parse(cde.PVuser.UpdatedOn.ToString());
-                    row.Add("PV Completed Date", date1.ToString("dd/MM/yyyy hh:mm:ss tt"));
-                }
-                else
-                {
-                    row.Add("PV Completed Date", "");
-                }
-
-                row.Add("Catalogue", cde.Catalogue != null ? cde.Catalogue.Name : "");
-
-                if (cde.ItemStatus > 3 && cde.Catalogue != null && cde.Catalogue.UpdatedOn != null)
-                {
-                    DateTime date2 = DateTime.Parse(cde.Catalogue.UpdatedOn.ToString());
-                    row.Add("Catalogue Completed Date", date2.ToString("dd/MM/yyyy hh:mm:ss tt"));
-                }
-                else
-                {
-                    row.Add("Catalogue Completed Date", "");
-                }
-
-                row.Add("QC", cde.Review != null ? cde.Review.Name : "");
-
-                if (cde.ItemStatus > 5 && cde.Review != null && cde.Review.UpdatedOn != null)
-                {
-                    DateTime date3 = DateTime.Parse(cde.Review.UpdatedOn.ToString());
-                    row.Add("QC Completed Date", date3.ToString("dd/MM/yyyy hh:mm:ss tt"));
-                }
-                else
-                {
-                    row.Add("QC Completed Date", "");
-                }
-
-                row.Add("URL", cde.Soureurl ?? "");
-                row.Add("PV Remarks", cde.Remarks ?? "");
-                row.Add("Rework Remarks", cde.Rework_Remarks ?? "");
-
-                // Determine status based on ItemStatus
-                string status;
-                switch (cde.ItemStatus)
-                {
-                    case 0:
-                        status = "PV Not Assigned";
-                        break;
-                    case 1:
-                        status = "PV Pending";
-                        break;
-                    case 2:
-                        status = "Catalogue Pending";
-                        break;
-                    case 3:
-                        status = "Catalogue Saved";
-                        break;
-                    case 4:
-                        status = "QC Pending";
-                        break;
-                    case 5:
-                        status = "QC Saved";
-                        break;
-                    default:
-                        status = "Released";
-                        break;
-                }
-                row.Add("Status", status);
-
-                lock (lockObject)
-                {
-                    rows.Add(row);
-                }
-            });
-
-            return rows;
-        }
-
         //public List<Dictionary<string, object>> getallassetdata(string FARId, string Role, string User, string Status, string fromdate, string todate)
         //{
         //    IMongoQuery query = null;
@@ -2013,9 +954,821 @@ namespace Prosol.Core
         //    var fields = Fields.Include(str);
         //    var Assetlist = _assetRepository.FindAll(fields, query).ToList();
 
-        //    List<Dictionary<string, object>> rows = new List<Dictionary<string, object>>();
+        //    //List<Dictionary<string, object>> rows = new List<Dictionary<string, object>>();
         //    //Dictionary<string, object> row;
         //    var allAttr = _AssetattriRepository.FindAll().ToList();
+
+        //    var fixedData = new List<Dictionary<string, string>>
+        //    {
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "SITEID"},
+        //            {"Desc", "Site"},
+        //            {"Maximo", "SITEID"},
+        //            {"Mandate", "MANDATORY FILLED BY CODA"},
+        //            {"Responsible", "FROM ASSET INFO\\FOR NEW ASSET FROM PV OUTPUT REPORT"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "ASSETNUM"},
+        //            {"Desc", "Asset number"},
+        //            {"Maximo", "ASSETNUM"},
+        //            {"Mandate", "MANDATORY FILLED BY CODA"},
+        //            {"Responsible", "FROM ASSET INFO\\FOR NEW ASSET NEW TAG NEED TO BE PROVIDE AS PER LOGIC"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "ASSETDESCRIPTION"},
+        //            {"Desc", "Asset description"},
+        //            {"Maximo", "ASSETDESCRIPTION"},
+        //            {"Mandate", "MANDATORY FILLED BY CODA"},
+        //            {"Responsible", "FROM OUTPUT REPORT"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "ASSETLONGDESCRIPTION"},
+        //            {"Desc", "Asset long description"},
+        //            {"Maximo", "ASSETLONGDESCRIPTION"},
+        //            {"Mandate", "MANDATORY FILLED BY CODA"},
+        //            {"Responsible", "FROM OUTPUT REPORT"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "STATUS"},
+        //            {"Desc", "Asset Status"},
+        //            {"Maximo", "STATUS"},
+        //            {"Mandate", "MANDATORY FILLED BY CODA"},
+        //            {"Responsible", "FROM OUTPUT REPORT"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "ASSETTYPE"},
+        //            {"Desc", "Type of asset"},
+        //            {"Maximo", "ASSETTYPE"},
+        //            {"Mandate", "MANDATORY FILLED BY CODA"},
+        //            {"Responsible", "FROM OUTPUT REPORT"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "SOURCESYSID"},
+        //            {"Desc", "Source System ID"},
+        //            {"Maximo", "SOURCESYSID"},
+        //            {"Mandate", "EXISTING DATA WILL REMAIN"},
+        //            {"Responsible", "AVAILABLE IN ASSET INFO/NEED TO CHECK/CONFIRM"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "PARENT"},
+        //            {"Desc", "Asset Parent"},
+        //            {"Maximo", "PARENT"},
+        //            {"Mandate", "EXISTING DATA WILL REMAIN"},
+        //            {"Responsible", "AVAILABLE IN ASSET INFO"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "LOCATION"},
+        //            {"Desc", "Asset Location"},
+        //            {"Maximo", "LOCATION"},
+        //            {"Mandate", "MANDATORY FILLED BY CODA"},
+        //            {"Responsible", "FROM PV"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "LOCATION_DESCRIPTION"},
+        //            {"Desc", "Asset Location Description"},
+        //            {"Maximo", "LOCATION_DESCRIPTION"},
+        //            {"Mandate", "MANDATORY FILLED BY CODA"},
+        //            {"Responsible", "FROM ASSET INFO"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "LOCATION_HIERARCHY"},
+        //            {"Desc", "Asset Location Hierarchy"},
+        //            {"Maximo", "LOCATION_HIERARCHY"},
+        //            {"Mandate", "MANDATORY FILLED BY CODA"},
+        //            {"Responsible", "FROM ASSET INFO"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "FAILURECODE"},
+        //            {"Desc", "Asset Failure Code"},
+        //            {"Maximo", "FAILURECODE"},
+        //            {"Mandate", "MANDATORY FILLED BY CODA"},
+        //            {"Responsible", "FROM ASSET INFO"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "MAINTAINEDBY"},
+        //            {"Desc", "Vendor responsible for maintaining this asset"},
+        //            {"Maximo", "MAINTAINEDBY"},
+        //            {"Mandate", "MANDATORY FILLED BY CODA"},
+        //            {"Responsible", "FROM ASSET INFO"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "OPERATEDBY"},
+        //            {"Desc", "Company operating the asset"},
+        //            {"Maximo", "OPERATEDBY"},
+        //            {"Mandate", "MANDATORY FILLED BY CODA"},
+        //            {"Responsible", "FROM ASSET INFO"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "BINNUM"},
+        //            {"Desc", "Asset Bin"},
+        //            {"Maximo", "BINNUM"},
+        //            {"Mandate", "EXISTING DATA WILL REMAIN"},
+        //            {"Responsible", "AVAILABLE IN ASSET INFO"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "ITEMNUM"},
+        //            {"Desc", "Rotating Item"},
+        //            {"Maximo", "ITEMNUM"},
+        //            {"Mandate", "EXISTING DATA WILL REMAIN"},
+        //            {"Responsible", "AVAILABLE IN ASSET INFO"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "CONDITIONCODE"},
+        //            {"Desc", "Condition Code of the asset"},
+        //            {"Maximo", "CONDITIONCODE"},
+        //            {"Mandate", "MANDATORY FILLED BY CODA"},
+        //            {"Responsible", "FROM ASSET INFO"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "ITEMTYPE"},
+        //            {"Desc", "Item Type"},
+        //            {"Maximo", "ITEMTYPE"},
+        //            {"Mandate", "MANDATORY FILLED BY CODA"},
+        //            {"Responsible", "FROM ASSET INFO"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "TOOLRATE"},
+        //            {"Desc", "Tool Rate"},
+        //            {"Maximo", "TOOLRATE"},
+        //            {"Mandate", "EXISTING DATA WILL REMAIN"},
+        //            {"Responsible", "AVAILABLE IN ASSET INFO"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "ASSETTAG"},
+        //            {"Desc", "Asset Tag Number"},
+        //            {"Maximo", "ASSETTAG"},
+        //            {"Mandate", "MANDATORY FILLED BY CODA"},
+        //            {"Responsible", "ASSET QR CODE"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "ASSCOND"},
+        //            {"Desc", "Asset Condition"},
+        //            {"Maximo", "ASSCOND"},
+        //            {"Mandate", "MANDATORY FILLED BY CODA"},
+        //            {"Responsible", "FROM ASSET INFO"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "PMNUM"},
+        //            {"Desc", "PM Number"},
+        //            {"Maximo", "PMNUM"},
+        //            {"Mandate", "EXISTING DATA WILL REMAIN"},
+        //            {"Responsible", "AVAILABLE IN ASSET INFO"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "MAINTENANCE_EXCEPTION"},
+        //            {"Desc", "Maintenance Exception"},
+        //            {"Maximo", "MAINTENANCE_EXCEPTION"},
+        //            {"Mandate", "EXISTING DATA WILL REMAIN"},
+        //            {"Responsible", "FROM ASSET INFO"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "DEFAULTREPFACSITEID"},
+        //            {"Desc", "Site for Repair Facility"},
+        //            {"Maximo", "DEFAULTREPFACSITEID"},
+        //            {"Mandate", "EXISTING DATA WILL REMAIN"},
+        //            {"Responsible", "FROM ASSET INFO"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "COMMISION DATE"},
+        //            {"Desc", "Commission Date"},
+        //            {"Maximo", "INSTALLDATE"},
+        //            {"Mandate", "EXISTING DATA WILL REMAIN"},
+        //            {"Responsible", "FROM ASSET INFO"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "CALENDAR"},
+        //            {"Desc", "Calendar Code"},
+        //            {"Maximo", "CALNUM"},
+        //            {"Mandate", "MANDATORY FILLED BY CODA"},
+        //            {"Responsible", "FROM ASSET INFO"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "SHIFT"},
+        //            {"Desc", "Shift of the calendar"},
+        //            {"Maximo", "SHIFT"},
+        //            {"Mandate", "MANDATORY FILLED BY CODA"},
+        //            {"Responsible", "FROM PV"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "FAILURE_CONSEQUENCE"},
+        //            {"Desc", "Failure Consequence"},
+        //            {"Maximo", "FAILURE_CONSEQUENCE"},
+        //            {"Mandate", "MANDATORY FILLED BY CODA"},
+        //            {"Responsible", "FROM ASSET INFO"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "FAILURE_LIKELIHOOD"},
+        //            {"Desc", "Failure Likelihood"},
+        //            {"Maximo", "FAILURE_LIKELIHOOD"},
+        //            {"Mandate", "MANDATORY FILLED BY CODA"},
+        //            {"Responsible", "FROM ASSET INFO"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "CRITICALITYRANGE"},
+        //            {"Desc", "Criticality Range"},
+        //            {"Maximo", "CRITICALITYRANGE"},
+        //            {"Mandate", "MANDATORY FILLED BY CODA"},
+        //            {"Responsible", "FROM ASSET INFO"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "CRITICALITY"},
+        //            {"Desc", "Criticality"},
+        //            {"Maximo", "CRITICALITY"},
+        //            {"Mandate", "MANDATORY FILLED BY CODA"},
+        //            {"Responsible", "FROM ASSET INFO"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "REPORTGROUP"},
+        //            {"Desc", "Report Group"},
+        //            {"Maximo", "REPORTGROUP"},
+        //            {"Mandate", "MANDATORY FILLED BY CODA"},
+        //            {"Responsible", "FROM ASSET INFO"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "OPEN_GL_ACCOUNT"},
+        //            {"Desc", "GL Account for repair and maintenance work"},
+        //            {"Maximo", "GLACCOUNT"},
+        //            {"Mandate", "EXISTING DATA WILL REMAIN"},
+        //            {"Responsible", "FORM ASSET INFO"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "CAPEXGLACCOUNT"},
+        //            {"Desc", "GL Account for modification work"},
+        //            {"Maximo", "CAPEXGLACCOUNT"},
+        //            {"Mandate", "EXISTING DATA WILL REMAIN"},
+        //            {"Responsible", "FORM ASSET INFO"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "ORACLE_FIXED_ASSETNUM"},
+        //            {"Desc", "The corresponding fixed asset number used in Oracle financial system."},
+        //            {"Maximo", "FIXEDASSETNUM"},
+        //            {"Mandate", "MANDATORY FILLED BY CODA"},
+        //            {"Responsible", "FROM ASSET INFO/NEED TO CHECK & CONFIRM"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "SERIALNUM"},
+        //            {"Desc", "Asset Serial Number"},
+        //            {"Maximo", "SERIALNUM"},
+        //            {"Mandate", "MANDATORY FILLED BY CODA"},
+        //            {"Responsible", "FROM OUTPUT REPORT"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "MODELNUM"},
+        //            {"Desc", "The model number of the asset"},
+        //            {"Maximo", "MODELNUM"},
+        //            {"Mandate", "MANDATORY FILLED BY CODA"},
+        //            {"Responsible", "FROM OUTPUT REPORT"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "MODELYEAR"},
+        //            {"Desc", "The year of the model."},
+        //            {"Maximo", "MODELYEAR"},
+        //            {"Mandate", "MANDATORY FILLED BY CODA"},
+        //            {"Responsible", "FROM OUTPUT REPORT"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "REGNO"},
+        //            {"Desc", "Reg No"},
+        //            {"Maximo", "REGNO"},
+        //            {"Mandate", "OPTIONAL FILLED BY CODA"},
+        //            {"Responsible", "FORM ASSET INFO"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "EQUIPMENT_REPLACED"},
+        //            {"Desc", "The asset number of the equipment which this asset is replacing."},
+        //            {"Maximo", "EQREPLACED"},
+        //            {"Mandate", "EXISTING DATA WILL REMAIN"},
+        //            {"Responsible", "FORM ASSET INFO"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "LEGACYASSETNUM"},
+        //            {"Desc", "Asset number of this asset in the previous Asset Management system"},
+        //            {"Maximo", "LEGACYASSETNUM"},
+        //            {"Mandate", "EXISTING DATA WILL REMAIN"},
+        //            {"Responsible", "FORM ASSET INFO"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "OWNEDBYSITE"},
+        //            {"Desc", "Owned By"},
+        //            {"Maximo", "OWNEDBYSITE"},
+        //            {"Mandate", "MANDATORY FILLED BY CODA"},
+        //            {"Responsible", "FORM ASSET INFO"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "OWNERSHIPTYPE"},
+        //            {"Desc", "Ownership Type"},
+        //            {"Maximo", "OWNERSHIPTYPE"},
+        //            {"Mandate", "EXISTING DATA WILL REMAIN"},
+        //            {"Responsible", "FORM ASSET INFO"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "LEASED_INFO"},
+        //            {"Desc", "Leased Info"},
+        //            {"Maximo", "LEASED_INFO"},
+        //            {"Mandate", "EXISTING DATA WILL REMAIN"},
+        //            {"Responsible", "FORM ASSET INFO"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "SERVICE_ADDRESS"},
+        //            {"Desc", "The address code identifies a service address. It must be unique by site for each service address."},
+        //            {"Maximo", "SADDRESSCODE"},
+        //            {"Mandate", "EXISTING DATA WILL REMAIN"},
+        //            {"Responsible", "FORM ASSET INFO"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "FORMATTEDADDRESS"},
+        //            {"Desc", "This address is formatted according to the map provider's requirements and is updated when a location is found on the map tab."},
+        //            {"Maximo", "SERVICEADDRESS.FORMATTEDADDRESS"},
+        //            {"Mandate", "EXISTING DATA WILL REMAIN"},
+        //            {"Responsible", "FORM ASSET INFO"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "CITY"},
+        //            {"Desc", "The city of the service address."},
+        //            {"Maximo", "SERVICEADDRESS.CITY"},
+        //            {"Mandate", "EXISTING DATA WILL REMAIN"},
+        //            {"Responsible", "FORM ASSET INFO"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "STATEPROVINCE"},
+        //            {"Desc", "The state or the province of the service address."},
+        //            {"Maximo", "SERVICEADDRESS.STATEPROVINCE"},
+        //            {"Mandate", "EXISTING DATA WILL REMAIN"},
+        //            {"Responsible", "FORM ASSET INFO"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "VENDOR"},
+        //            {"Desc", "Manufacturer-Vendor Code"},
+        //            {"Maximo", "VENDOR"},
+        //            {"Mandate", "EXISTING DATA WILL REMAIN"},
+        //            {"Responsible", "FORM ASSET INFO"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "NAME"},
+        //            {"Desc", "Company Name"},
+        //            {"Maximo", "COMPANY.NAME"},
+        //            {"Mandate", "EXISTING DATA WILL REMAIN"},
+        //            {"Responsible", "FORM ASSET INFO"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "MANUFACTURER"},
+        //            {"Desc", "Manufacturer Number"},
+        //            {"Maximo", "MANUFACTURER"},
+        //            {"Mandate", "EXISTING DATA WILL REMAIN"},
+        //            {"Responsible", "FORM ASSET INFO"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "RECEIVEDBY"},
+        //            {"Desc", "Received by"},
+        //            {"Maximo", "RECEIVEDBY"},
+        //            {"Mandate", "EXISTING DATA WILL REMAIN"},
+        //            {"Responsible", "FORM ASSET INFO"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "RECEIPTDATE"},
+        //            {"Desc", "Receipt date"},
+        //            {"Maximo", "RECEIPTDATE"},
+        //            {"Mandate", "EXISTING DATA WILL REMAIN"},
+        //            {"Responsible", "FORM ASSET INFO"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "PHYSICAL_INSPECTION_DATE"},
+        //            {"Desc", "Physical Inspection Date"},
+        //            {"Maximo", "INSPECTIONDATE"},
+        //            {"Mandate", "EXISTING DATA WILL REMAIN"},
+        //            {"Responsible", "FROM OUTPUT REPORT"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "WARRANTYEXPDATE"},
+        //            {"Desc", "Warranty Expiration Date"},
+        //            {"Maximo", "WARRANTYEXPDATE"},
+        //            {"Mandate", "EXISTING DATA WILL REMAIN"},
+        //            {"Responsible", "FROM ASSET INFO"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "LOADCERTEXPDATE"},
+        //            {"Desc", "Load Certification Expiry Date"},
+        //            {"Maximo", "LOADCERTEXPDATE"},
+        //            {"Mandate", "EXISTING DATA WILL REMAIN"},
+        //            {"Responsible", "FROM ASSET INFO"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "TRAFFICCERTEXPDATE"},
+        //            {"Desc", "Traffic Certificate Expiry Date"},
+        //            {"Maximo", "TRAFFICCERTEXPDATE"},
+        //            {"Mandate", "OPTIONAL FILLED BY CODA"},
+        //            {"Responsible", "FROM DOCUMENT(IF AVAILABLE) OR EXISTING DATA"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "CALCERTEXPDATE"},
+        //            {"Desc", "Calibration Certificate Expiry Date"},
+        //            {"Maximo", "CALCERTEXPDATE"},
+        //            {"Mandate", "OPTIONAL FILLED BY CODA"},
+        //            {"Responsible", "FROM DOCUMENT(IF AVAILABLE) OR EXISTING DATA"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "EXPECTEDLIFE"},
+        //            {"Desc", "Expected life of the asset, expressed in years. This value is based on the typical useful life recommended by the manufacturer or industry standards."},
+        //            {"Maximo", "EXPECTEDLIFE"},
+        //            {"Mandate", "EXISTING DATA WILL REMAIN"},
+        //            {"Responsible", "FORM ASSET INFO"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "ESTIMATED_EOL"},
+        //            {"Desc", "The date when the asset reaches its end of life. This is based on the condition of the asset."},
+        //            {"Maximo", "ESTIMATED_EOL"},
+        //            {"Mandate", "EXISTING DATA WILL REMAIN"},
+        //            {"Responsible", "FORM ASSET INFO"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "PURCHASEPRICE"},
+        //            {"Desc", "The purchase price of the asset."},
+        //            {"Maximo", "PURCHASEPRICE"},
+        //            {"Mandate", "EXISTING DATA WILL REMAIN"},
+        //            {"Responsible", "FORM ASSET INFO"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "PURCHASEDATE"},
+        //            {"Desc", "The purchase date of the asset."},
+        //            {"Maximo", "PURCHASEDATE"},
+        //            {"Mandate", "EXISTING DATA WILL REMAIN"},
+        //            {"Responsible", "FORM ASSET INFO"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "REPLACECOST"},
+        //            {"Desc", "Replacement cost of the asset."},
+        //            {"Maximo", "REPLACECOST"},
+        //            {"Mandate", "EXISTING DATA WILL REMAIN"},
+        //            {"Responsible", "FORM ASSET INFO"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "POCONTRACT"},
+        //            {"Desc", "The Purchase Order Contract associated with the asset."},
+        //            {"Maximo", "POCONTRACT"},
+        //            {"Mandate", "MANDATORY FILLED BY CODA"},
+        //            {"Responsible", "FROM ASSET INFO/NEED TO CHECK & CONFIRM"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "TOTALCOST"},
+        //            {"Desc", "The total cost of the asset."},
+        //            {"Maximo", "TOTALCOST"},
+        //            {"Mandate", "EXISTING DATA WILL REMAIN"},
+        //            {"Responsible", "FORM ASSET INFO"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "YTDCOST"},
+        //            {"Desc", "The year-to-date cost of maintaining or operating the asset."},
+        //            {"Maximo", "YTDCOST"},
+        //            {"Mandate", "EXISTING DATA WILL REMAIN"},
+        //            {"Responsible", "FORM ASSET INFO"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "BUDGETCOST"},
+        //            {"Desc", "The budgeted cost of work for the year."},
+        //            {"Maximo", "BUDGETCOST"},
+        //            {"Mandate", "EXISTING DATA WILL REMAIN"},
+        //            {"Responsible", "FORM ASSET INFO"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "MANAGEBY"},
+        //            {"Desc", "Indicates who manages the asset."},
+        //            {"Maximo", "MANAGEBY"},
+        //            {"Mandate", "EXISTING DATA WILL REMAIN"},
+        //            {"Responsible", "FORM ASSET INFO"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "DAILYTARGET"},
+        //            {"Desc", "Daily operational target for the asset."},
+        //            {"Maximo", "DAILYTARGET"},
+        //            {"Mandate", "EXISTING DATA WILL REMAIN"},
+        //            {"Responsible", "FORM ASSET INFO"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "COMMENTS"},
+        //            {"Desc", "Additional comments or notes related to the asset."},
+        //            {"Maximo", "COMMENTS"},
+        //            {"Mandate", "EXISTING DATA WILL REMAIN"},
+        //            {"Responsible", "FORM ASSET INFO"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "INSURANCECAT"},
+        //            {"Desc", "Insurance Category"},
+        //            {"Maximo", "INSURANCECAT"},
+        //            {"Mandate", "EXISTING DATA WILL REMAIN"},
+        //            {"Responsible", "FROM ASSET INFO/CROSSCHECK WITH DOCUMENT"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "INSURANCENUM"},
+        //            {"Desc", "Insurance Number"},
+        //            {"Maximo", "INSURANCENUM"},
+        //            {"Mandate", "EXISTING DATA WILL REMAIN"},
+        //            {"Responsible", "FROM ASSET INFO/CROSSCHECK WITH DOCUMENT"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "INSURANCEPREMRATE"},
+        //            {"Desc", "Insurance Premium Rate"},
+        //            {"Maximo", "INSURANCEPREMRATE"},
+        //            {"Mandate", "EXISTING DATA WILL REMAIN"},
+        //            {"Responsible", "FROM ASSET INFO/CROSSCHECK WITH DOCUMENT"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "INSURANCEPREMCOSTYEAR"},
+        //            {"Desc", "Insurance Premium Cost per Year"},
+        //            {"Maximo", "INSURANCEPREMCOSTYEAR"},
+        //            {"Mandate", "EXISTING DATA WILL REMAIN"},
+        //            {"Responsible", "FROM ASSET INFO/CROSSCHECK WITH DOCUMENT"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "INSURANCESTARTDATE"},
+        //            {"Desc", "Insurance Start Date"},
+        //            {"Maximo", "INSURANCESTARTDATE"},
+        //            {"Mandate", "EXISTING DATA WILL REMAIN"},
+        //            {"Responsible", "FROM ASSET INFO/CROSSCHECK WITH DOCUMENT"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "INSURANCEENDDATE"},
+        //            {"Desc", "Insurance End Date"},
+        //            {"Maximo", "INSURANCEENDDATE"},
+        //            {"Mandate", "EXISTING DATA WILL REMAIN"},
+        //            {"Responsible", "FROM ASSET INFO/CROSSCHECK WITH DOCUMENT"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "STATUSDATE"},
+        //            {"Desc", "Asset Status Date"},
+        //            {"Maximo", "STATUSDATE"},
+        //            {"Mandate", "EXISTING DATA WILL REMAIN"},
+        //            {"Responsible", "FROM ASSET INFO"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "TOTDOWNTIME"},
+        //            {"Desc", "Total Downtime"},
+        //            {"Maximo", "TOTDOWNTIME"},
+        //            {"Mandate", "EXISTING DATA WILL REMAIN"},
+        //            {"Responsible", "FROM ASSET INFO"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "CHANGEBY"},
+        //            {"Desc", "Last Modified By"},
+        //            {"Maximo", "CHANGEBY"},
+        //            {"Mandate", "EXISTING DATA WILL REMAIN"},
+        //            {"Responsible", "FROM ASSET INFO"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "CHANGEDATE"},
+        //            {"Desc", "Last Modified Date"},
+        //            {"Maximo", "CHANGEDATE"},
+        //            {"Mandate", "EXISTING DATA WILL REMAIN"},
+        //            {"Responsible", "FROM ASSET INFO"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "SLA_GROSSRHMOVE"},
+        //            {"Desc", "Gross Running Hour / Move"},
+        //            {"Maximo", "SLA_GROSSRHMOVE"},
+        //            {"Mandate", "OPTIONAL FILLED BY CODA(RCM)"},
+        //            {"Responsible", "RCM"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "SLA_MTBF"},
+        //            {"Desc", "SLA – MMBF / MTBF"},
+        //            {"Maximo", "SLA_MTBF"},
+        //            {"Mandate", "OPTIONAL FILLED BY CODA(RCM)"},
+        //            {"Responsible", "RCM"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "SLA_MANMINRHMOVE"},
+        //            {"Desc", "SLA – Man Minutes / Running Hour / Move"},
+        //            {"Maximo", "SLA_MANMINRHMOVE"},
+        //            {"Mandate", "OPTIONAL FILLED BY CODA(RCM)"},
+        //            {"Responsible", "RCM"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "SLA_SRVCOSTRHMOVE"},
+        //            {"Desc", "Service Cost / Running Hour / Move"},
+        //            {"Maximo", "SLA_SRVCOSTRHMOVE"},
+        //            {"Mandate", "EXISTING DATA WILL REMAIN"},
+        //            {"Responsible", "FROM ASSET INFO"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "TOTAL_MAINTAINENANCE_COST"},
+        //            {"Desc", "SLA - Total Maintenance Cost"},
+        //            {"Maximo", "SLA_MAINTCOST"},
+        //            {"Mandate", "EXISTING DATA WILL REMAIN"},
+        //            {"Responsible", "FROM ASSET INFO"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "TOTAL_MAINTAINENANCE_COST_PERHR"},
+        //            {"Desc", "Total Maintenance Cost / Running Hour or Move"},
+        //            {"Maximo", "SLA_MAINCOSTRHMOVE"},
+        //            {"Mandate", "EXISTING DATA WILL REMAIN"},
+        //            {"Responsible", "FROM ASSET INFO"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "SLA_RELIABILITY"},
+        //            {"Desc", "SLA – Reliability %"},
+        //            {"Maximo", "SLA_RELIABILITY"},
+        //            {"Mandate", "OPTIONAL FILLED BY CODA(RCM)"},
+        //            {"Responsible", "RCM"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "SLA_KEYGROSSPROD"},
+        //            {"Desc", "SLA Opp key gross/ Net prod"},
+        //            {"Maximo", "SLA_KEYGROSSPROD"},
+        //            {"Mandate", "EXISTING DATA WILL REMAIN"},
+        //            {"Responsible", "FROM ASSET INFO"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "NET_RUNNING"},
+        //            {"Desc", "Net Running Hour / Move"},
+        //            {"Maximo", "SLA_RHMOVE"},
+        //            {"Mandate", "EXISTING DATA WILL REMAIN"},
+        //            {"Responsible", "FROM ASSET INFO"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "SLA_PARTCOSTRHMOVE"},
+        //            {"Desc", "Parts Cost / Running Hour / Move"},
+        //            {"Maximo", "SLA_PARTCOSTRHMOVE"},
+        //            {"Mandate", "EXISTING DATA WILL REMAIN"},
+        //            {"Responsible", "FROM ASSET INFO"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "CAL_INDICATOR"},
+        //            {"Desc", "SLA Calculation Indicator"},
+        //            {"Maximo", "SLA_IND"},
+        //            {"Mandate", "EXISTING DATA WILL REMAIN"},
+        //            {"Responsible", "FROM ASSET INFO"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "CLASSIFICATION"},
+        //            {"Desc", "Classification description based on asset class structure id"},
+        //            {"Maximo", "CLASSSTRUCTUREID"},
+        //            {"Mandate", "MANDATORY FILLED BY CODA"},
+        //            {"Responsible", "FROM OUTPUT REPORT"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "CREATIONDATE"},
+        //            {"Desc", "Asset creation date from PLUSCASSETSTATUS (changedate)"},
+        //            {"Maximo", "PLUSCASSETSTATUS.CREATIONDATE"},
+        //            {"Mandate", "EXISTING DATA WILL REMAIN"},
+        //            {"Responsible", "FROM ASSET INFO"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "DEFECTS LIABILITY PERIOD EXPIRY DATE"},
+        //            {"Desc", "Defects Liability Period Expiry Date"},
+        //            {"Maximo", "DLPEXPDATE"},
+        //            {"Mandate", "MANDATORY FILLED BY CODA"},
+        //            {"Responsible", "FROM OUTPUT REPORT"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "Present Location"},
+        //            {"Desc", "Present Location"},
+        //            {"Maximo", "Present Location"},
+        //            {"Mandate", "MANDATORY FILLED BY CODA"},
+        //            {"Responsible", "FROM OUTPUT REPORT"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "GIS Coordinates"},
+        //            {"Desc", "GIS Coordinates"},
+        //            {"Maximo", "GIS Coordinates"},
+        //            {"Mandate", "OPTIONAL FILLED BY CODA"},
+        //            {"Responsible", "FROM OUTPUT REPORT"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "Existing Barcode"},
+        //            {"Desc", "Existing Barcode"},
+        //            {"Maximo", "Existing Barcode"},
+        //            {"Mandate", "MANDATORY FILLED BY CODA"},
+        //            {"Responsible", "FROM OUTPUT REPORT"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "Coda Unique ID"},
+        //            {"Desc", "Coda Unique ID"},
+        //            {"Maximo", "Coda Unique ID"},
+        //            {"Mandate", "INTERNAL"},
+        //            {"Responsible", "INTERNAL"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "STATUS"},
+        //            {"Desc", "Status"},
+        //            {"Maximo", "STATUS"},
+        //            {"Mandate", "INTERNAL"},
+        //            {"Responsible", "INTERNAL"}
+        //        },
+        //        new Dictionary<string, string>
+        //        {
+        //            {"Header", "NEW ASSET NO.(PROPOSAL)"},
+        //            {"Desc", "New Asset Number Proposal"},
+        //            {"Maximo", "NEW ASSET NO.(PROPOSAL)"},
+        //            {"Mandate", "INTERNAL"},
+        //            {"Responsible", "INTERNAL"}
+        //        },
+        //    };
+
+
+        //    var rows = new List<Dictionary<string, object>>();
+
+        //    foreach (var key in new[] { "Desc", "Header", "Mandate" })
+        //    {
+        //        rows.Add(fixedData.ToDictionary(item => item["Header"], item => (object)item[key]));
+        //    }
 
         //    System.Threading.Tasks.Parallel.ForEach(Assetlist, cde =>
         //    {
@@ -2025,31 +1778,49 @@ namespace Prosol.Core
         //        var assetNo = cde.AssetNo ?? "";
         //        var pvAssetNo = (cde.pvAssetNo != null && cde.pvAssetNo != assetNo) ? cde.pvAssetNo : "";
 
+        //        row.Add("SITEID", cde.SiteId);
+        //        row.Add("ASSETNUM", assetNo);
+        //        row.Add("ASSETDESCRIPTION", cde.Description ?? "");
+        //        row.Add("ASSETLONGDESCRIPTION", cde.Description_ ?? "");
+        //        row.Add("STATUS", cde.Status ?? "");
+        //        row.Add("ASSETTYPE", cde.AssetType ?? "");
+        //        row.Add("SOURCESYSID", cde.SourceId ?? "");
+        //        row.Add("PARENT", cde.Parent ?? "");
+        //        row.Add("LOCATION", cde.Location ?? "");
+        //        row.Add("LOCATION_DESCRIPTION", cde.LocationHierarchy ?? "");
+        //        row.Add("LOCATION_HIERARCHY", cde.LocationHierarchy ?? "");
+        //        row.Add("FAILURECODE", cde.FailureCode ?? "");
+        //        row.Add("MAINTAINEDBY", cde.MaintaineBy ?? "");
+        //        row.Add("OPERATEDBY", cde.Operatedby ?? "");
+        //        row.Add("BINNUM", cde.BinNo ?? "");
+        //        row.Add("ITEMNUM", cde.ItemNo ?? "");
+        //        row.Add("CONDITIONCODE", cde.ConditionCode ?? "");
+        //        row.Add("ITEMTYPE", cde.ItemType ?? "");
+        //        row.Add("TOOLRATE", cde.ToolRate ?? "");
+        //        row.Add("ASSETTAG", cde.AssetQRCode ?? "");
+        //        row.Add("ASSCOND", (cde.AssCondition != null && cde.AssCondition != "Excellent") ? cde.AssCondition : "");
+        //        row.Add("PMNUM", "");
+        //        row.Add("MAINTENANCE_EXCEPTION", cde.Maintain_Exception);
+        //        row.Add("DEFAULTREPFACSITEID", cde.DefaultRepSideId);
+        //        row.Add("COMMISION DATE", cde.InstallDate);
+        //        row.Add("CALENDAR", cde.Calendar);
+        //        row.Add("SHIFT", cde.Shift);
+        //        row.Add("FAILURE_CONSEQUENCE", cde.Failure_Consequence);
+        //        row.Add("FAILURE_LIKELIHOOD", cde.Failure_Hood);
         //        row.Add("Unique ID", cde.UniqueId);
         //        row.Add("Fixedassetnum(FAR ID)", cde.FixedAssetNo ?? "");
-        //        row.Add("SiteId", cde.SiteId);
-        //        row.Add("Asset Number", assetNo);
         //        row.Add("PV Asset Number", pvAssetNo);
         //        row.Add("Existing BarCode(Non-Readable)", cde.BarcodeNumber ?? "");
         //        row.Add("Old Asset Barcode(Readable)", cde.OldTagNo ?? "");
-        //        row.Add("Asset QR Code", cde.AssetQRCode ?? "");
-        //        row.Add("Asset Description", cde.Description ?? "");
-        //        row.Add("Parent", cde.Parent ?? "");
-        //        row.Add("Asset Location", cde.Location ?? "");
-        //        row.Add("Location Hierarchy", cde.LocationHierarchy ?? "");
         //        row.Add("Classificationhierarchy", cde.ClassificationHierarchyDesc ?? "");
         //        row.Add("Aggregatedclassspecattributes", cde.AggregatedClassSpecAttr ?? "");
         //        row.Add("Asset Status", cde.Status ?? "");
-        //        row.Add("Assettype", cde.AssetType ?? "");
-        //        row.Add("FailureCode", cde.FailureCode ?? "");
         //        row.Add("Priority", cde.Priority ?? "");
-        //        row.Add("Maintained By", cde.MaintaineBy ?? "");
         //        row.Add("Warrantyexpdate", cde.WarrentyExpDate ?? "");
         //        row.Add("Name", cde.Name ?? "");
         //        row.Add("Serial No", cde.SerialNo ?? "");
         //        row.Add("Model No", cde.ModelNo ?? "");
         //        row.Add("Model Year", cde.ModelYear ?? "");
-        //        row.Add("Asset Condition", (cde.AssCondition != null && cde.AssCondition != "Excellent") ? cde.AssCondition : "");
         //        row.Add("OwnedBySite", cde.OwnedBySite ?? "");
         //        row.Add("Manufacturer", cde.Manufacturer ?? "");
         //        row.Add("ReportGroup", cde.ReportGroup ?? "");
@@ -2064,7 +1835,6 @@ namespace Prosol.Core
         //        row.Add("Ownedby", cde.Ownedby ?? "");
         //        row.Add("Maintaineby", cde.Maintainer ?? "");
         //        row.Add("Present Location", cde.PresentLocation ?? "");
-        //        row.Add("Operatedby", cde.Operatedby ?? "");
         //        row.Add("Additional Notes", cde.AdditionalNotes ?? "");
 
         //        if (cde.GIS != null && !string.IsNullOrEmpty(cde.GIS.LongitudeStart))
@@ -2196,9 +1966,300 @@ namespace Prosol.Core
         //        }
         //    });
 
-
         //    return rows;
         //}
+
+        public List<Dictionary<string, object>> getallassetdata(string FARId, string Role, string User, string Status, string fromdate, string todate)
+        {
+            IMongoQuery query = null;
+            var lockObject = new object();
+
+            if (Role == "PV User")
+            {
+                Role = "PVuser";
+                Status = "PV";
+            }
+            else if (Role == "Cataloguer")
+            {
+                Role = "Catalogue";
+                Status = "Catalogue";
+            }
+            else if (Role == "Reviewer")
+            {
+                Role = "Review";
+                Status = "QC";
+            }
+
+            if (!string.IsNullOrEmpty(Role) && Role != "undefined")
+            {
+                if (!string.IsNullOrEmpty(User))
+                {
+                    query = Query.EQ(Role + ".Name", User);
+                }
+            }
+
+            if (!string.IsNullOrEmpty(Status))
+            {
+                query = BuildStatusQuery(query, Status);
+            }
+
+            if (!string.IsNullOrEmpty(fromdate))
+            {
+                query = ApplyDateFilter(query, Status, fromdate, todate);
+            }
+
+            var sort = SortBy.Ascending("UniqueId");
+            string[] str = { "UniqueId", "FixedAssetNo", "SiteId", "AssetNo", "pvAssetNo", "BarcodeNumber", "OldTagNo", "AssetQRCode", "Description", "Parent", "Location", "LocationHierarchy", "ClassificationHierarchyDesc", "AggregatedClassSpecAttr", "Status", "AssetType", "FailureCode", "Priority", "MaintaineBy", "WarrentyExpDate", "Name", "SerialNo", "ModelNo", "ModelYear", "AssCondition", "OwnedBySite", "Manufacturer", "ReportGroup", "Vendor", "PurchasePrice", "InstallDate", "PO_Contract", "LoadCertExpDate", "CalCertExpDate", "CertExpDate", "TrafficCertExpDate", "Ownedby", "Maintainer", "PresentLocation", "Operatedby", "AdditionalNotes", "GIS", "AssetCondition", "AssetImages", "Equipment_Short", "Equipment_Long", "PVuser", "PVstatus", "Catalogue", "Review", "Soureurl", "Remarks", "Rework_Remarks", "ItemStatus" };
+            var fields = Fields.Include(str);
+            var Assetlist = _assetRepository.FindAll(fields, query).ToList();
+
+            //List<Dictionary<string, object>> rows = new List<Dictionary<string, object>>();
+            //Dictionary<string, object> row;
+            var allAttr = _AssetattriRepository.FindAll().ToList();
+
+            var rows = new List<Dictionary<string, object>>();
+
+            System.Threading.Tasks.Parallel.ForEach(Assetlist, cde =>
+            {
+
+                var row = new Dictionary<string, object>();
+
+                var assetNo = cde.AssetNo ?? "";
+                var pvAssetNo = (cde.pvAssetNo != null && cde.pvAssetNo != assetNo) ? cde.pvAssetNo : "";
+
+                row.Add("Unique ID", cde.UniqueId);
+                row.Add("Fixedassetnum(FAR ID)", cde.FixedAssetNo ?? "");
+                row.Add("SiteId", cde.SiteId);
+                row.Add("Asset Number", assetNo);
+                row.Add("PV Asset Number", pvAssetNo);
+                row.Add("Existing BarCode(Non-Readable)", cde.BarcodeNumber ?? "");
+                row.Add("Old Asset Barcode(Readable)", cde.OldTagNo ?? "");
+                row.Add("Asset QR Code", cde.AssetQRCode ?? "");
+                row.Add("Virtual QR Code", cde.VirtualTagNo ?? "");
+                row.Add("Asset Description", cde.Description ?? "");
+                row.Add("Parent", cde.Parent ?? "");
+                row.Add("Asset Location", cde.Location ?? "");
+                row.Add("Location Hierarchy", cde.LocationHierarchy ?? "");
+                row.Add("Classificationhierarchy", cde.ClassificationHierarchyDesc ?? "");
+                row.Add("Aggregatedclassspecattributes", cde.AggregatedClassSpecAttr ?? "");
+                row.Add("Asset Status", cde.Status ?? "");
+                row.Add("Assettype", cde.AssetType ?? "");
+                row.Add("FailureCode", cde.FailureCode ?? "");
+                row.Add("Priority", cde.Priority ?? "");
+                row.Add("Maintained By", cde.MaintaineBy ?? "");
+                row.Add("Warrantyexpdate", cde.WarrentyExpDate ?? "");
+                row.Add("Name", cde.Name ?? "");
+                row.Add("Serial No", cde.SerialNo ?? "");
+                row.Add("Model No", cde.ModelNo ?? "");
+                row.Add("Model Year", cde.ModelYear ?? "");
+                row.Add("Asset Condition", (cde.AssCondition != null && cde.AssCondition != "Excellent") ? cde.AssCondition : "");
+                row.Add("OwnedBySite", cde.OwnedBySite ?? "");
+                row.Add("Manufacturer", cde.Manufacturer ?? "");
+                row.Add("ReportGroup", cde.ReportGroup ?? "");
+                row.Add("Vendor", cde.Vendor ?? "");
+                row.Add("PurchasePrice", cde.PurchasePrice ?? "");
+                row.Add("InstallDate", cde.InstallDate ?? "");
+                row.Add("PO Contract", cde.PO_Contract ?? "");
+                row.Add("Loadcertexpdate", cde.LoadCertExpDate ?? "");
+                row.Add("Calcertexpdate", cde.CalCertExpDate ?? "");
+                row.Add("Certexpdate", cde.CertExpDate ?? "");
+                row.Add("Trafficcertexpdate", cde.TrafficCertExpDate ?? "");
+                row.Add("Ownedby", cde.Ownedby ?? "");
+                row.Add("Maintaineby", cde.Maintainer ?? "");
+                row.Add("Present Location", cde.PresentLocation ?? "");
+                row.Add("Operatedby", cde.Operatedby ?? "");
+                row.Add("Additional Notes", cde.AdditionalNotes ?? "");
+
+                //if (cde.GIS != null && !string.IsNullOrEmpty(cde.GIS.LongitudeStart))
+                //{
+                //    cde.GIS.LongitudeStart = cde.GIS.LongitudeStart.Replace('W', ' ');
+                //    cde.GIS.LattitudeStart = cde.GIS.LattitudeStart.Replace('N', ' ');
+                //    row.Add("Location Coordinates", cde.GIS.LongitudeStart + "N " + (cde.GIS.LattitudeStart + "E" ?? ""));
+                //}
+                //else
+                //{
+                //    row.Add("Location Coordinates", "");
+                //}
+
+                string coordinates = "";
+                if ((cde.GIS != null))
+                {
+                    if ((cde.GIS.LattitudeStart == "000" || cde.GIS.LongitudeStart == "000") || (cde.GIS.LattitudeStart == "00" || cde.GIS.LongitudeStart == "00") || (cde.GIS.LattitudeStart == "0" || cde.GIS.LongitudeStart == "0") || (string.IsNullOrEmpty(cde.GIS.LattitudeStart) || string.IsNullOrEmpty(cde.GIS.LongitudeStart)))
+                    {
+                        coordinates = "";
+                    }
+                    else if ((!cde.GIS.LattitudeStart.Contains("W") && !cde.GIS.LattitudeStart.Contains("N")) &&
+                            (!cde.GIS.LongitudeStart.Contains("W") && !cde.GIS.LongitudeStart.Contains("N")))
+                    {
+                        if (cde.GIS.LattitudeStart.StartsWith("2"))
+                            cde.GIS.LattitudeStart = cde.GIS.LattitudeStart + "N";
+                        else
+                            cde.GIS.LattitudeStart = cde.GIS.LattitudeStart + "E";
+                        if (cde.GIS.LongitudeStart.StartsWith("2"))
+                            cde.GIS.LongitudeStart = cde.GIS.LongitudeStart + "N";
+                        else
+                            cde.GIS.LongitudeStart = cde.GIS.LongitudeStart + "E";
+                        //cde.GIS.LongitudeStart = cde.GIS.LongitudeStart.Replace('W', 'E');
+                        coordinates = cde.GIS.LongitudeStart + "," + cde.GIS.LattitudeStart;
+                    }
+                    else if (cde.GIS.LattitudeStart.Contains("W"))
+                    {
+                        cde.GIS.LattitudeStart = cde.GIS.LattitudeStart.Replace('W', 'E');
+                        coordinates = cde.GIS.LongitudeStart + "," + cde.GIS.LattitudeStart;
+                    }
+                    else if (cde.GIS.LongitudeStart.Contains("W"))
+                    {
+                        cde.GIS.LongitudeStart = cde.GIS.LongitudeStart.Replace('W', 'E');
+                        coordinates = cde.GIS.LattitudeStart + "," + cde.GIS.LongitudeStart;
+                    }
+                    else
+                    {
+                        coordinates = cde.GIS.LattitudeStart + "," + cde.GIS.LongitudeStart;
+                    }
+                }
+                if (coordinates.Contains('Â'))
+                {
+                    coordinates = coordinates.Replace('Â', ' ');
+                }
+                StringBuilder sb = new StringBuilder();
+
+                foreach (char c in coordinates)
+                {
+                    if (c != '\\')
+                    {
+                        sb.Append(c);
+                    }
+                }
+
+                coordinates = sb.ToString();
+                row.Add("Location Coordinates", coordinates);
+
+                // Simplified asset condition logic
+                string pvCond = "";
+                if (cde.AssetCondition != null)
+                {
+                    if (cde.AssetCondition.Rank == "7") pvCond = "Excellent";
+                    else if (cde.AssetCondition.Rank == "6") pvCond = "Very Good";
+                    else if (cde.AssetCondition.Rank == "4" || cde.AssetCondition.Rank == "5") pvCond = "Good";
+                    else if (cde.AssetCondition.Rank == "2" || cde.AssetCondition.Rank == "3") pvCond = "Poor";
+                    else if (cde.AssetCondition.Rank == "1") pvCond = "Very Poor";
+
+                    if (cde.AssetCondition.Leakage == "Medium") pvCond = "Good";
+                    if (cde.AssetCondition.Damage == "High" && cde.AssetCondition.Corrosion == "High") pvCond = "Very Poor";
+                    if (cde.AssetCondition.Corrosion == "No" && cde.AssetCondition.Leakage == "No" &&
+                        cde.AssetCondition.Vibration == "No" && cde.AssetCondition.Temparature == "No" &&
+                        cde.AssetCondition.Damage == "No" && cde.AssetCondition.Smell == "No" &&
+                        cde.AssetCondition.Noise == "No") pvCond = "Excellent";
+                }
+
+                row.Add("PV Asset Condition", pvCond);
+
+                row.Add("Nameplate Text", cde.AssetImages != null && cde.AssetImages.NamePlateText != null && cde.AssetImages.NamePlateText.Length >= 1 ? cde.AssetImages.NamePlateText[0] : "");
+
+                var classification = allAttr.Find(i => i.UniqueId == cde.UniqueId);
+
+                if (classification != null)
+                {
+                    string nm = "";
+                    if (!string.IsNullOrEmpty(classification.Noun) && !string.IsNullOrEmpty(classification.Modifier))
+                    {
+                        nm = classification.Noun + "," + classification.Modifier;
+                    }
+                    else if (!string.IsNullOrEmpty(classification.Noun) && (string.IsNullOrEmpty(classification.Modifier) || classification.Modifier == "--"))
+                    {
+                        nm = classification.Noun;
+                    }
+                    row.Add("Classificationid", nm);
+                }
+                else
+                {
+                    row.Add("Classificationid", "");
+                }
+
+                row.Add("Short Desc", cde.Equipment_Short ?? "");
+                row.Add("Long Desc", cde.Equipment_Long ?? "");
+                row.Add("PV", cde.PVuser != null ? cde.PVuser.Name : "");
+
+                if (cde.PVstatus == "Completed" && cde.PVuser != null && cde.PVuser.UpdatedOn != null)
+                {
+                    DateTime date1 = DateTime.Parse(cde.PVuser.UpdatedOn.ToString());
+                    row.Add("PV Completed Date", date1.ToString("dd/MM/yyyy hh:mm:ss tt"));
+                }
+                else
+                {
+                    row.Add("PV Completed Date", "");
+                }
+
+                row.Add("Catalogue", cde.Catalogue != null ? cde.Catalogue.Name : "");
+
+                if (cde.ItemStatus > 3 && cde.Catalogue != null && cde.Catalogue.UpdatedOn != null)
+                {
+                    DateTime date2 = DateTime.Parse(cde.Catalogue.UpdatedOn.ToString());
+                    row.Add("Catalogue Completed Date", date2.ToString("dd/MM/yyyy hh:mm:ss tt"));
+                }
+                else
+                {
+                    row.Add("Catalogue Completed Date", "");
+                }
+
+                row.Add("QC", cde.Review != null ? cde.Review.Name : "");
+
+                if (cde.ItemStatus > 5 && cde.Review != null && cde.Review.UpdatedOn != null)
+                {
+                    DateTime date3 = DateTime.Parse(cde.Review.UpdatedOn.ToString());
+                    row.Add("QC Completed Date", date3.ToString("dd/MM/yyyy hh:mm:ss tt"));
+                }
+                else
+                {
+                    row.Add("QC Completed Date", "");
+                }
+
+                row.Add("URL", cde.Soureurl ?? "");
+
+                if (cde.Doc_Availability == true)
+                    row.Add("Documents", "Available");
+                else
+                    row.Add("Documents", "Not Available");
+
+                row.Add("PV Remarks", cde.Remarks ?? "");
+                row.Add("Rework Remarks", cde.Rework_Remarks ?? "");
+
+                // Determine status based on ItemStatus
+                string status;
+                switch (cde.ItemStatus)
+                {
+                    case 0:
+                        status = "PV Not Assigned";
+                        break;
+                    case 1:
+                        status = "PV Pending";
+                        break;
+                    case 2:
+                        status = "Catalogue Pending";
+                        break;
+                    case 3:
+                        status = "Catalogue Saved";
+                        break;
+                    case 4:
+                        status = "QC Pending";
+                        break;
+                    case 5:
+                        status = "QC Saved";
+                        break;
+                    default:
+                        status = "Released";
+                        break;
+                }
+                row.Add("Status", status);
+
+                lock (lockObject)
+                {
+                    rows.Add(row);
+                }
+            });
+
+            return rows;
+        }
 
         private IMongoQuery BuildStatusQuery(IMongoQuery query, string Status)
         {
@@ -3225,136 +3286,160 @@ namespace Prosol.Core
                 if (dt.Columns[0].ToString() == "UNIQUE_ID"
                     && dt.Columns[1].ToString() == "SITEID"
                     && dt.Columns[2].ToString() == "ASSETNUM"
-                    && dt.Columns[3].ToString() == "ASSETDESCRIPTION"
-                    && dt.Columns[4].ToString() == "ASSETLONGDESCRIPTION"
+                    && dt.Columns[3].ToString() == "EXISTINGASSETDESCRIPTION"
+                    && dt.Columns[4].ToString() == "EXISTINGASSETLONGDESCRIPTION"
                     && dt.Columns[5].ToString() == "STATUS"
                     && dt.Columns[6].ToString() == "ASSETTYPE"
                     && dt.Columns[7].ToString() == "SOURCESYSID"
                     && dt.Columns[8].ToString() == "PARENT"
                     && dt.Columns[9].ToString() == "LOCATION"
                     && dt.Columns[10].ToString() == "LOCATION_DESCRIPTION"
-                    && dt.Columns[11].ToString() == "LOCATION_HIERARCHY"
-                    && dt.Columns[12].ToString() == "FAILURECODE"
-                    && dt.Columns[13].ToString() == "MAINTAINEDBY"
-                    && dt.Columns[14].ToString() == "OPERATEDBY"
-                    && dt.Columns[15].ToString() == "BINNUM"
-                    && dt.Columns[16].ToString() == "ITEMNUM"
-                    && dt.Columns[17].ToString() == "CONDITIONCODE"
-                    && dt.Columns[18].ToString() == "ITEMTYPE"
-                    && dt.Columns[19].ToString() == "TOOLRATE"
-                    && dt.Columns[20].ToString() == "ASSETTAG"
-                    && dt.Columns[21].ToString() == "ASSCOND"
-                    && dt.Columns[22].ToString() == "PMNUM"
-                    && dt.Columns[23].ToString() == "MAINTENANCE_EXCEPTION"
-                    && dt.Columns[24].ToString() == "DEFAULTREPFACSITEID"
-                    && dt.Columns[25].ToString() == "INSTALLDATE"
-                    && dt.Columns[26].ToString() == "CALNUM"
-                    && dt.Columns[27].ToString() == "SHIFT"
-                    && dt.Columns[28].ToString() == "FAILURE_CONSEQUENCE"
-                    && dt.Columns[29].ToString() == "FAILURE_LIKELIHOOD"
-                    && dt.Columns[30].ToString() == "CRITICALITYRANGE"
-                    && dt.Columns[31].ToString() == "PRIORITY"
-                    && dt.Columns[32].ToString() == "REPORTGROUP"
-                    && dt.Columns[33].ToString() == "GLACCOUNT"
-                    && dt.Columns[34].ToString() == "CAPEXGLACCOUNT"
-                    && dt.Columns[35].ToString() == "FIXEDASSETNUM"
-                    && dt.Columns[36].ToString() == "SERIALNUM"
-                    && dt.Columns[37].ToString() == "MODELNUM"
-                    && dt.Columns[38].ToString() == "MODELYEAR"
-                    && dt.Columns[39].ToString() == "REGNO"
-                    && dt.Columns[40].ToString() == "EQREPLACED"
-                    && dt.Columns[41].ToString() == "LEGACYASSETNUM"
-                    && dt.Columns[42].ToString() == "OWNEDBYSITE"
-                    && dt.Columns[43].ToString() == "OWNERSHIPTYPE"
-                    && dt.Columns[44].ToString() == "LEASED_INFO"
-                    && dt.Columns[45].ToString() == "SADDRESSCODE"
-                    && dt.Columns[46].ToString() == "SERVICEADDRESS.FORMATTEDADDRESS"
-                    && dt.Columns[47].ToString() == "SERVICEADDRESS.CITY"
-                    && dt.Columns[48].ToString() == "SERVICEADDRESS.STATEPROVINCE"
-                    && dt.Columns[49].ToString() == "VENDOR"
-                    && dt.Columns[50].ToString() == "COMPANY.NAME"
-                    && dt.Columns[51].ToString() == "MANUFACTURER"
-                    && dt.Columns[52].ToString() == "RECEIVEDBY"
-                    && dt.Columns[53].ToString() == "RECEIPTDATE"
-                    && dt.Columns[54].ToString() == "INSPECTIONDATE"
-                    && dt.Columns[55].ToString() == "WARRANTYEXPDATE"
-                    && dt.Columns[56].ToString() == "LOADCERTEXPDATE"
-                    && dt.Columns[57].ToString() == "TRAFFICCERTEXPDATE"
-                    && dt.Columns[58].ToString() == "CALCERTEXPDATE"
-                    && dt.Columns[59].ToString() == "EXPECTEDLIFE"
-                    && dt.Columns[60].ToString() == "ESTIMATED_EOL"
-                    && dt.Columns[61].ToString() == "PURCHASEPRICE"
-                    && dt.Columns[62].ToString() == "PURCHASEDATE"
-                    && dt.Columns[63].ToString() == "REPLACECOST"
-                    && dt.Columns[64].ToString() == "POCONTRACT"
-                    && dt.Columns[65].ToString() == "TOTALCOST"
-                    && dt.Columns[66].ToString() == "YTDCOST"
-                    && dt.Columns[67].ToString() == "BUDGETCOST"
-                    && dt.Columns[68].ToString() == "MANAGEBY"
-                    && dt.Columns[69].ToString() == "DAILYTARGET"
-                    && dt.Columns[70].ToString() == "COMMENTS"
-                    && dt.Columns[71].ToString() == "INSURANCECAT"
-                    && dt.Columns[72].ToString() == "INSURANCENUM"
-                    && dt.Columns[73].ToString() == "INSURANCEPREMRATE"
-                    && dt.Columns[74].ToString() == "INSURANCEPREMCOSTYEAR"
-                    && dt.Columns[75].ToString() == "INSURANCESTARTDATE"
-                    && dt.Columns[76].ToString() == "INSURANCEENDDATE"
-                    && dt.Columns[77].ToString() == "STATUSDATE"
-                    && dt.Columns[78].ToString() == "TOTDOWNTIME"
-                    && dt.Columns[79].ToString() == "CHANGEBY"
-                    && dt.Columns[80].ToString() == "CHANGEDATE"
-                    && dt.Columns[81].ToString() == "SLA_GROSSRHMOVE"
-                    && dt.Columns[82].ToString() == "SLA_MTBF"
-                    && dt.Columns[83].ToString() == "SLA_MANMINRHMOVE"
-                    && dt.Columns[84].ToString() == "SLA_SRVCOSTRHMOVE"
-                    && dt.Columns[85].ToString() == "SLA_MAINTCOST"
-                    && dt.Columns[86].ToString() == "SLA_MAINCOSTRHMOVE"
-                    && dt.Columns[87].ToString() == "SLA_RELIABILITY"
-                    && dt.Columns[88].ToString() == "SLA_KEYGROSSPROD"
-                    && dt.Columns[89].ToString() == "SLA_RHMOVE"
-                    && dt.Columns[90].ToString() == "SLA_PARTCOSTRHMOVE"
-                    && dt.Columns[91].ToString() == "SLA_IND"
-                    && dt.Columns[92].ToString() == "CLASSSTRUCTUREID"
-                    && dt.Columns[93].ToString() == "PLUSCASSETSTATUS.CREATIONDATE"
-                    && dt.Columns[94].ToString() == "DLPEXPDATE"
-                    && dt.Columns[95].ToString() == "Present Location"
-                    && dt.Columns[96].ToString() == "GIS Coordinates"
-                    && dt.Columns[97].ToString() == "Existing Barcode"
-                    )
+                    && dt.Columns[11].ToString() == "LOCATION_PATH CODE"
+                    && dt.Columns[12].ToString() == "LOCATION_HIERARCHY"
+                    && dt.Columns[13].ToString() == "FAILURECODE"
+                    && dt.Columns[14].ToString() == "MAINTAINEDBY"
+                    && dt.Columns[15].ToString() == "ADP_MAINTAINEDBYVENDOR"
+                    && dt.Columns[16].ToString() == "BINNUM"
+                    && dt.Columns[17].ToString() == "ITEMNUM"
+                    && dt.Columns[18].ToString() == "CONDITIONCODE"
+                    && dt.Columns[19].ToString() == "ITEMTYPE"
+                    && dt.Columns[20].ToString() == "TOOLRATE"
+                    && dt.Columns[21].ToString() == "ASSETTAG"
+                    && dt.Columns[22].ToString() == "ASSCOND"
+                    && dt.Columns[23].ToString() == "PMNUM"
+                    && dt.Columns[24].ToString() == "MAINTENANCE_EXCEPTION"
+                    && dt.Columns[25].ToString() == "DEFAULTREPFACSITEID"
+                    && dt.Columns[26].ToString() == "INSTALLDATE"
+                    && dt.Columns[27].ToString() == "CALNUM"
+                    && dt.Columns[28].ToString() == "SHIFT"
+                    && dt.Columns[29].ToString() == "FAILURE_CONSEQUENCE"
+                    && dt.Columns[30].ToString() == "FAILURE_LIKELIHOOD"
+                    && dt.Columns[31].ToString() == "CRITICALITYRANGE"
+                    && dt.Columns[32].ToString() == "PRIORITY"
+                    && dt.Columns[33].ToString() == "REPORTGROUP"
+                    && dt.Columns[34].ToString() == "GLACCOUNT"
+                    && dt.Columns[35].ToString() == "CAPEXGLACCOUNT"
+                    && dt.Columns[36].ToString() == "FIXEDASSETNUM"
+                    && dt.Columns[37].ToString() == "SERIALNUM"
+                    && dt.Columns[38].ToString() == "MODELNUM"
+                    && dt.Columns[39].ToString() == "MODELYEAR"
+                    && dt.Columns[40].ToString() == "REGNO"
+                    && dt.Columns[41].ToString() == "EQREPLACED"
+                    && dt.Columns[42].ToString() == "LEGACYASSETNUM"
+                    && dt.Columns[43].ToString() == "OWNEDBYSITE"
+                    && dt.Columns[44].ToString() == "OWNERSHIPTYPE"
+                    && dt.Columns[45].ToString() == "LEASED_INFO"
+                    && dt.Columns[46].ToString() == "SADDRESSCODE"
+                    && dt.Columns[47].ToString() == "SERVICEADDRESS.FORMATTEDADDRESS"
+                    && dt.Columns[48].ToString() == "SERVICEADDRESS.CITY"
+                    && dt.Columns[49].ToString() == "SERVICEADDRESS.STATEPROVINCE"
+                    && dt.Columns[50].ToString() == "VENDOR"
+                    && dt.Columns[51].ToString() == "COMPANY.NAME"
+                    && dt.Columns[52].ToString() == "MANUFACTURER"
+                    && dt.Columns[53].ToString() == "RECEIVEDBY"
+                    && dt.Columns[54].ToString() == "RECEIPTDATE"
+                    && dt.Columns[55].ToString() == "INSPECTIONDATE"
+                    && dt.Columns[56].ToString() == "WARRANTYEXPDATE"
+                    && dt.Columns[57].ToString() == "LOADCERTEXPDATE"
+                    && dt.Columns[58].ToString() == "TRAFFICCERTEXPDATE"
+                    && dt.Columns[59].ToString() == "CALCERTEXPDATE"
+                    && dt.Columns[60].ToString() == "EXPECTEDLIFE"
+                    && dt.Columns[61].ToString() == "ESTIMATED_EOL"
+                    && dt.Columns[62].ToString() == "PURCHASEPRICE"
+                    && dt.Columns[63].ToString() == "PURCHASEDATE"
+                    && dt.Columns[64].ToString() == "REPLACECOST"
+                    && dt.Columns[65].ToString() == "POCONTRACT"
+                    && dt.Columns[66].ToString() == "TOTALCOST"
+                    && dt.Columns[67].ToString() == "YTDCOST"
+                    && dt.Columns[68].ToString() == "BUDGETCOST"
+                    && dt.Columns[69].ToString() == "MANAGEBY"
+                    && dt.Columns[70].ToString() == "DAILYTARGET"
+                    && dt.Columns[71].ToString() == "COMMENTS"
+                    && dt.Columns[72].ToString() == "INSURANCECAT"
+                    && dt.Columns[73].ToString() == "INSURANCENUM"
+                    && dt.Columns[74].ToString() == "INSURANCEPREMRATE"
+                    && dt.Columns[75].ToString() == "INSURANCEPREMCOSTYEAR"
+                    && dt.Columns[76].ToString() == "INSURANCESTARTDATE"
+                    && dt.Columns[77].ToString() == "INSURANCEENDDATE"
+                    && dt.Columns[78].ToString() == "STATUSDATE"
+                    && dt.Columns[79].ToString() == "TOTDOWNTIME"
+                    && dt.Columns[80].ToString() == "CHANGEBY"
+                    && dt.Columns[81].ToString() == "CHANGEDATE"
+                    && dt.Columns[82].ToString() == "SLA_GROSSRHMOVE"
+                    && dt.Columns[83].ToString() == "SLA_MTBF"
+                    && dt.Columns[84].ToString() == "SLA_MANMINRHMOVE"
+                    && dt.Columns[85].ToString() == "SLA_SRVCOSTRHMOVE"
+                    && dt.Columns[86].ToString() == "SLA_MAINTCOST"
+                    && dt.Columns[87].ToString() == "SLA_MAINCOSTRHMOVE"
+                    && dt.Columns[88].ToString() == "SLA_RELIABILITY"
+                    && dt.Columns[89].ToString() == "SLA_KEYGROSSPROD"
+                    && dt.Columns[90].ToString() == "SLA_RHMOVE"
+                    && dt.Columns[91].ToString() == "SLA_PARTCOSTRHMOVE"
+                    && dt.Columns[92].ToString() == "SLA_IND"
+                    && dt.Columns[93].ToString() == "CLASSSTRUCTUREID"
+                    && dt.Columns[94].ToString() == "PLUSCASSETSTATUS.CREATIONDATE"
+                    && dt.Columns[95].ToString() == "DLPEXPDATE"
+                    && dt.Columns[96].ToString() == "Present Location"
+                    && dt.Columns[97].ToString() == "Latitude(Y)"
+                    && dt.Columns[98].ToString() == "Longitude(X)"
+                    && dt.Columns[99].ToString() == "Existing Barcode"
+                    && dt.Columns[100].ToString() == "Asset Alias"
+                    && dt.Columns[101].ToString() == "Owned by - Cluster"
+                    && dt.Columns[102].ToString() == "Owned by - Subsidiary"
+                    && dt.Columns[103].ToString() == "ASSET BOOK"
+                    && dt.Columns[104].ToString() == "Importance"
+                    && dt.Columns[105].ToString() == "ADP_TAGMETHOD"
+                    && dt.Columns[106].ToString() == "Moving Equipment"
+                    && dt.Columns[107].ToString() == "LifeUnit"
+                    && dt.Columns[108].ToString() == "MinLife"
+                    && dt.Columns[109].ToString() == "MaxLife"
+                    && dt.Columns[110].ToString() == "Location Description(Virtual or Physical)"
+                    && dt.Columns[111].ToString() == "Region"
+                    && dt.Columns[112].ToString() == "Sub-FAR"
+                    && dt.Columns[113].ToString() == "Grant Asset"
+                    && dt.Columns[114].ToString() == "Leased Start Date"
+                    && dt.Columns[115].ToString() == "Leased End Date"
+                    && dt.Columns[116].ToString() == "Leased Focal Point"
+                    && dt.Columns[117].ToString() == "ORGID"
+                    && dt.Columns[118].ToString() == "Proposed asset number"
+                    && dt.Columns[119].ToString() == "ADDITIONAL NOTES"
+                    && dt.Columns[120].ToString() == "REPORT STATUS"
+                )
                 {
                     int i = 1;
                     foreach (DataRow row in dt.Rows)
                     {
 
                         var qry = Query.EQ("UniqueId", row["UNIQUE_ID"].ToString());
-                        var assMdl = _assetRepository.FindOne(qry);
-                        if (assMdl == null)
+                        var brl1 = _assetRepository.FindOne(qry);
+                        if (brl1 != null)
                         {
                             i++;
 
-                            Prosol_AssetMaster brl1 = new Prosol_AssetMaster();
+                            //Prosol_AssetMaster brl1 = new Prosol_AssetMaster();
                             brl1.UniqueId = row["UNIQUE_ID"].ToString();
                             if (string.IsNullOrEmpty(brl1.UniqueId))
-                                error = error + "Invalid Reportgroup (Cell A" + i + ")" + '\n';
+                                error = error + "Invalid UNIQUE_ID (Cell A" + i + ")" + '\n';
 
                             brl1.SiteId = row["SITEID"].ToString().ToUpper();
 
                             brl1.AssetNo = row["ASSETNUM"].ToString();
                             if (string.IsNullOrEmpty(brl1.AssetNo))
-                                error = error + "Invalid Reportgroup (Cell C" + i + ")" + '\n';
+                                error = error + "Invalid ASSETNUM (Cell C" + i + ")" + '\n';
 
                             brl1.Description = row["ASSETDESCRIPTION"].ToString();
                             brl1.Description_ = row["ASSETLONGDESCRIPTION"].ToString();
                             brl1.Status = row["STATUS"].ToString().ToUpper();
                             brl1.AssetType = row["ASSETTYPE"].ToString().ToUpper();
-                            brl1.SourceId = row["SOURCESYSID"].ToString().ToUpper();
-                            brl1.Parent = row["PARENT"].ToString().ToUpper();
-                            brl1.Location = row["LOCATION"].ToString().ToUpper();
+                            brl1.SourceId = row["SOURCESYSID"].ToString();
+                            brl1.Parent = row["PARENT"].ToString();
+                            brl1.Location = row["LOCATION"].ToString();
                             brl1.LocationDesc = row["LOCATION_DESCRIPTION"].ToString();
+                            brl1.LocationCode = row["LOCATION_PATH CODE"].ToString();
                             brl1.LocationHierarchy = row["LOCATION_HIERARCHY"].ToString();
                             brl1.FailureCode = row["FAILURECODE"].ToString();
                             brl1.MaintaineBy = row["MAINTAINEDBY"].ToString();
-                            brl1.Operatedby = row["OPERATEDBY"].ToString();
+                            brl1.MaintainedByVendor = row["ADP_MAINTAINEDBYVENDOR"].ToString();
                             brl1.BinNo = row["BINNUM"].ToString();
                             brl1.ItemNo = row["ITEMNUM"].ToString();
                             brl1.ConditionCode = row["CONDITIONCODE"].ToString();
@@ -3393,7 +3478,6 @@ namespace Prosol.Core
                             brl1.Vendor = row["VENDOR"].ToString();
                             brl1.CompanyName = row["COMPANY.NAME"].ToString();
                             brl1.Manufacturer = row["MANUFACTURER"].ToString();
-                            brl1.Manufacture = row["MANUFACTURER"].ToString();
                             brl1.ReceivedBy = row["RECEIVEDBY"].ToString();
                             brl1.ReceiptDate = row["RECEIPTDATE"].ToString();
                             brl1.Phy_Ins_Type = row["INSPECTIONDATE"].ToString();
@@ -3434,6 +3518,34 @@ namespace Prosol.Core
                             brl1.NetRunning = row["SLA_RHMOVE"].ToString();
                             brl1.SLA_PartCost = row["SLA_PARTCOSTRHMOVE"].ToString();
                             brl1.Indicator = row["SLA_IND"].ToString();
+                            //brl1.ClassStructureId = row["CLASSSTRUCTUREID"].ToString();
+                            brl1.CreationDate = row["PLUSCASSETSTATUS.CREATIONDATE"].ToString();
+                            brl1.DlpExpDate = row["DLPEXPDATE"].ToString();
+                            brl1.PresentLocation = row["Present Location"].ToString();
+                            brl1.ExistingBarCode = row["Existing Barcode"].ToString();
+                            brl1.AssetAlias = row["Asset Alias"].ToString();
+                            brl1.OwnedByCluster = row["Owned by - Cluster"].ToString();
+                            brl1.OwnedBySubsidiary = row["Owned by - Subsidiary"].ToString();
+                            brl1.AssetBook = row["ASSET BOOK"].ToString();
+                            brl1.Importance = row["Importance"].ToString();
+                            brl1.TagMethod = row["ADP_TAGMETHOD"].ToString();
+                            brl1.MovingEquipment = row["Moving Equipment"].ToString();
+                            brl1.LifeUnit = row["LifeUnit"].ToString();
+                            brl1.MinLife = row["MinLife"].ToString();
+                            brl1.MaxLife = row["MaxLife"].ToString();
+                            brl1.LocationDescPhy = row["Location Description(Virtual or Physical)"].ToString();
+                            //brl1.Region = row["Region"].ToString();
+                            brl1.Sub_FAR = row["Sub-FAR"].ToString();
+                            brl1.GrantAsset = row["Grant Asset"].ToString();
+                            brl1.LeasedStartDate = row["Leased Start Date"].ToString();
+                            brl1.LeasedEndDate = row["Leased End Date"].ToString();
+                            brl1.LeasedFocalPoint = row["Leased Focal Point"].ToString();
+                            brl1.OrgId = row["ORGID"].ToString();
+                            brl1.pvAssetNo = row["Proposed asset number"].ToString();
+                            brl1.AdditionalNotes = row["ADDITIONAL NOTES"].ToString();
+                            brl1.ReportStatus = row["REPORT STATUS"].ToString();
+
+
                             var ClassificationId = row["CLASSSTRUCTUREID"].ToString();
                             if (ClassificationId != null)
                             {
@@ -3454,27 +3566,20 @@ namespace Prosol.Core
                                     brl1.Modifier = "--";
                                 }
                             }
-                            brl1.CreationDate = row["PLUSCASSETSTATUS.CREATIONDATE"].ToString();
-                            brl1.DLP_ExpDate = row["DLPEXPDATE"].ToString();
-                            brl1.PresentLocation = row["Present Location"].ToString();
-                            var GisCoordinates = row["GIS Coordinates"].ToString();
-
-                            if (GisCoordinates != null)
+                            //var GisCoordinates = row["GIS Coordinates"].ToString();
+                            var LatitudeY = row["Latitude(Y)"].ToString();
+                            var LongitudeX = row["Longitude(X)"].ToString();
+                            if (LatitudeY != null && LongitudeX != null)
                             {
-                                if (GisCoordinates.Contains(" "))
+                                if (!string.IsNullOrEmpty(LatitudeY))
                                 {
-                                    brl1.GIS = new Prosol_AssetGIS();
-                                    var coSet = string.IsNullOrEmpty(GisCoordinates)
-                                                    ? new string[] { }
-                                                    : GisCoordinates.Split(' ')
-                                                                      .Select(s => s.Trim())
-                                                                      .Where(s => !string.IsNullOrEmpty(s))
-                                                                      .ToArray();
-                                    brl1.GIS.LattitudeStart = coSet[0];
-                                    brl1.GIS.LongitudeStart = coSet[1];
+                                    brl1.GIS.LattitudeStart = LatitudeY;
+                                }
+                                if (!string.IsNullOrEmpty(LongitudeX))
+                                {
+                                    brl1.GIS.LongitudeStart = LongitudeX;
                                 }
                             }
-                            brl1.ExistingBarCode = row["Existing Barcode"].ToString();
 
                             //var userQry = Query.EQ("Userid", user);
                             //var userDet = _UsercreateRepository.FindOne(userQry);
@@ -6981,19 +7086,19 @@ namespace Prosol.Core
 
             if (!string.IsNullOrEmpty(cat.Manufacturer))
             {
-                ven += ",MFR:" + cat.Manufacturer;
+                ven += ",MANUFACTURER:" + cat.Manufacturer;
             }
             if (!string.IsNullOrEmpty(cat.ModelNo))
             {
-                ven += ",MODEL:" + cat.ModelNo;
+                ven += ",MODEL NO:" + cat.ModelNo;
             }
             if (!string.IsNullOrEmpty(cat.SerialNo))
             {
-                ven += ",SL:" + cat.SerialNo;
+                ven += ",SERIAL NO:" + cat.SerialNo;
             }
             if (!string.IsNullOrEmpty(cat.ModelYear))
             {
-                ven += ",YEAR:" + cat.ModelYear;
+                ven += ",MODEL YEAR:" + cat.ModelYear;
             }
             venLen = ven.Length;
             LongStr += ven + reg + qty;
@@ -7292,6 +7397,7 @@ namespace Prosol.Core
                                                 row.Add("Unique ID", code.UniqueId);
                                                 row.Add("Asset NO", code.AssetNo);
                                                 row.Add("Equipment Description", code.Description);
+                                                row.Add("Equipment Long Description", code.Description_);
                                                 row.Add("Noun", nm1.Noun);
                                                 row.Add("Modifier", nm1.Modifier);
                                                 row.Add("Shortdesc", code.Equipment_Short);
@@ -7380,6 +7486,7 @@ namespace Prosol.Core
                                                 row.Add("Unique ID", code.UniqueId);
                                                 row.Add("Asset NO", code.AssetNo);
                                                 row.Add("Equipment Description", code.Description);
+                                                row.Add("Equipment Long Description", code.Description_);
                                                 row.Add("Noun", code.Noun);
                                                 row.Add("Modifier", code.Modifier);
                                                 row.Add("Shortdesc", code.Equipment_Short);
@@ -7455,6 +7562,7 @@ namespace Prosol.Core
                                         row.Add("Unique ID", code.UniqueId);
                                         row.Add("Asset NO", code.AssetNo);
                                         row.Add("Equipment Description", code.Description);
+                                        row.Add("Equipment Long Description", code.Description_);
                                         row.Add("Noun", code.Noun);
                                         row.Add("Modifier", code.Modifier);
                                         row.Add("Shortdesc", code.Equipment_Short);
@@ -7545,6 +7653,7 @@ namespace Prosol.Core
                                 row.Add("Unique ID", code.UniqueId);
                                 row.Add("Asset NO", code.AssetNo);
                                 row.Add("Equipment Description", code.Description);
+                                row.Add("Equipment Long Description", code.Description_);
                                 row.Add("Noun", "");
                                 row.Add("Modifier", "");
                                 row.Add("Shortdesc", "");
@@ -7625,6 +7734,7 @@ namespace Prosol.Core
                             row.Add("Unique ID", code.UniqueId);
                             row.Add("Asset NO", code.AssetNo);
                             row.Add("Equipment Description", code.Description);
+                            row.Add("Equipment Long Description", code.Description_);
                             row.Add("Noun", "");
                             row.Add("Modifier", "");
                             row.Add("Shortdesc", "");
@@ -7681,6 +7791,7 @@ namespace Prosol.Core
                         row.Add("Unique ID", code.UniqueId);
                         row.Add("Asset NO", code.AssetNo);
                         row.Add("Equipment Description", code.Description);
+                        row.Add("Equipment Long Description", code.Description_);
                         row.Add("Noun", "");
                         row.Add("Modifier", "");
                         row.Add("Shortdesc", "");
@@ -7788,6 +7899,78 @@ namespace Prosol.Core
                 }
             }
             return rows ?? new List<Dictionary<string, object>>();
+        }
+
+        public List<Dictionary<string, object>> DownloadAttrdata(string username, string status)
+        {
+            var lockObject = new object();
+            //List<string> lst = _assetRepository.FindAll().Select(u => u.UniqueId).ToList();
+            List<string> lst = new List<string> { "ADNEW020276", "ADNEW020277", "ADNEW020278", "ADNEW020279", "ADNEW020280", "ADNEW020281", "ADNEW020282", "ADNEW020283", "ADNEW020284", "ADNEW020285", "ADNEW020286", "ADNEW020287", "ADNEW020288", "ADNEW020289", "ADNEW020290", "ADNEW020291", "ADNEW020292", "ADNEW020293", "ADNEW020294", "ADNEW020295", "ADNEW020296", "ADNEW020297", "ADNEW020298", "ADNEW020299", "ADNEW020300", "ADNEW020301", "ADNEW020302", "ADNEW020303", "ADNEW020304", "ADNEW020305", "ADNEW020306", "ADNEW020307", "ADNEW020308", "ADNEW020309", "ADNEW020310", "ADNEW020311", "ADNEW020312", "ADNEW020313", "ADNEW020314", "ADNEW020315", "ADNEW020406", "ADNEW020407", "ADNEW020408", "ADNEW020409", "ADNEW020410", "ADNEW020411", "ADNEW020412", "ADNEW020413", "ADNEW020414", "ADNEW020415", "ADNEW020458", "ADNEW020459", "ADNEW020461", "ADNEW020472", "ADNEW020473", "ADNEW020474", "ADNEW020475", "ADNEW020581", "ADNEW020582", "ADNEW020585", "ADNEW020586", "ADNEW020587", "ADNEW020588", "ADNEW020589", "ADNEW020590", "ADNEW020591", "ADNEW020592", "ADNEW020593", "ADNEW020594", "ADNEW020600", "ADNEW020601", "ADNEW020604", "ADNEW020605", "ADNEW020646", "ADNEW020647", "ADNEW020649", "ADNEW020680", "ADNEW020681", "ADNEW020682", "ADNEW020683", "ADNEW020684", "ADNEW020685", "ADNEW020686", "ADNEW020687", "ADNEW020688", "ADNEW020689", "ADNEW020690", "ADNEW020691", "ADNEW020692", "ADNEW020693", "ADNEW020694", "ADNEW020695", "ADNEW020696", "ADNEW020697", "ADNEW020698", "ADNEW020699", "ADNEW020700", "ADNEW020701", "ADNEW020769", "ADNEW020770", "ADNEW020771", "ADNEW020830", "ADNEW020831", "ADNEW020832", "ADNEW020852", "ADNEW020853", "ADNEW020854", "ADNEW020855", "ADNEW020856", "ADNEW020857", "ADNEW020860", "ADNEW020861", "ADNEW020862", "ADNEW020863", "ADNEW020866", "ADNEW020867", "ADNEW020868", "ADNEW020869", "ADNEW020870", "ADNEW020871", "ADNEW020923", "ADNEW020924", "ADNEW020925", "ADNEW020926", "ADNEW020927", "ADNEW020928", "ADNEW020929", "ADNEW020930", "ADNEW020931", "ADNEW020932", "ADNEW020934", "ADNEW020939", "ADNEW020959", "ADNEW020962", "ADNEW020964", "ADNEW020967", "ADNEW020969", "ADNEW020972", "ADNEW020975", "ADNEW020985", "ADNEW021010", "ADNEW021048", "ADNEW021054", "ADNEW021061", "ADNEW021071", "ADNEW021253", "ADNEW021260", "ADNEW021284", "ADNEW021288", "ADNEW021338", "ADNEW021339", "ADNEW021340", "ADNEW021341", "ADNEW021342", "ADNEW021343", "ADNEW021344", "ADNEW021345", "ADNEW021352", "ADNEW021356", "ADNEW021358", "ADNEW021387", "ADNEW021388", "ADNEW021389", "ADNEW021390", "ADNEW021391", "ADNEW021392", "ADNEW021393", "ADNEW021394", "ADNEW021395", "ADNEW021623", "ADNEW021687", "ADNEW021688", "ADNEW021689", "ADNEW021693", "ADNEW021694", "ADNEW021695", "ADNEW021696", "ADNEW021697", "ADNEW021956", "ADNEW021962", "ADNEW022137", "ADNEW022142", "ADNEW022229", "ADNEW022230", "ADNEW022231", "ADNEW022232", "ADNEW022233", "ADNEW022234", "ADNEW022235", "ADNEW022236", "ADNEW022237", "ADNEW022238", "ADNEW022239", "ADNEW022240", "ADNEW022241", "ADNEW022242", "ADNEW022243", "ADNEW022244", "ADNEW022245", "ADNEW022246", "ADNEW022247", "ADNEW022248", "ADNEW022249", "ADNEW022335", "ADNEW022347", "ADNEW022373", "ADNEW022374", "ADNEW022375", "ADNEW022376", "ADNEW022377", "ADNEW022378", "ADNEW022379", "ADNEW022380", "ADNEW022381", "ADNEW022382", "ADNEW022383", "ADNEW022385", "ADNEW022386", "ADNEW022387", "ADNEW022388", "ADNEW022389", "ADNEW022390", "ADNEW022391", "ADNEW022392", "ADNEW022393", "ADNEW022394", "ADNEW022395", "ADNEW022396", "ADNEW022398", "ADNEW022399", "ADNEW022400", "ADNEW022401", "ADNEW022402", "ADNEW022403", "ADNEW022404", "ADNEW022495", "ADNEW022505", "ADNEW022655", "ADNEW022673", "ADNEW022675", "ADNEW022683", "ADNEW022685", "ADNEW022686", "ADNEW022688", "ADNEW022690", "ADNEW022692", "ADNEW022698", "ADNEW022701", "ADNEW022703", "ADNEW022704", "ADNEW022705", "ADNEW022706", "ADNEW022707", "ADNEW022708", "ADNEW022709", "ADNEW022710", "ADNEW022711", "ADNEW022712", "ADNEW022713", "ADNEW022714", "ADNEW022717", "ADNEW022718", "ADNEW022719", "ADNEW022720", "ADNEW022769", "ADNEW022876", "ADNEW022916", "ADNEW023168", "ADNEW023190", "ADNEW023278", "ADNEW023333", "ADNEW023344", "ADNEW023401", "ADNEW023409", "ADNEW023417", "ADNEW023533", "ADNEW023549", "ADNEW023708", "ADNEW023763", "ADNEW023784", "ADNEW023785", "ADNEW023786", "ADNEW023895", "ADNEW024101", "ADNEW024102", "ADNEW024103", "ADNEW024164", "ADNEW024173", "ADNEW024292", "ADNEW024312", "ADNEW024313", "ADNEW024320", "ADNEW024321", "ADNEW024457", "ADNEW024458", "ADNEW024489", "ADNEW024490", "ADNEW024491", "ADNEW024492", "ADNEW024493", "ADNEW024494", "ADNEW024495", "ADNEW024496", "ADNEW024510", "ADNEW024511", "ADNEW024512", "ADNEW024513", "ADNEW024514", "ADNEW024515", "ADNEW024516", "ADNEW024517", "ADNEW024636", "ADNEW025322", "ADNEW027342", "ADNEW027346", "ADNEW027560", "ADNEW027569", "ADNEW027570", "ADNEW027841", "ADNEW027842", "ADNEW028046", "ADNEW028218", "ADNEW028272", "ADNEW028357", "ADNEW028474", "ADNEW028476", "ADNEW028552", "ADNEW028553", "ADNEW028554", "ADNEW028557", "ADNEW028726", "ADNEW028733", "ADNEW028785", "ADNEW028786", "ADNEW028797", "ADNEW028824", "ADNEW028846", "ADNEW028853", "ADNEW028926", "ADNEW028949", "ADNEW028952", "ADNEW028990", "ADNEW029005", "ADNEW029040", "ADNEW029041", "ADNEW029092", "ADNEW029105", "ADNEW029106", "ADNEW029128", "ADNEW029163", "ADNEW029167", "ADNEW029169", "ADNEW029189", "ADNEW029209", "ADNEW029297", "ADNEW029298", "ADNEW029336", "ADNEW029412", "ADNEW029455", "ADNEW029461", "ADNEW029473", "ADNEW029474", "ADNEW029475", "ADNEW029476", "ADNEW029477", "ADNEW029478", "ADNEW029479", "ADNEW029480", "ADNEW029481", "ADNEW029482", "ADNEW029483", "ADNEW029484", "ADNEW029548", "ADNEW029596", "ADNEW029597", "ADNEW029645", "ADNEW029794", "ADNEW029927", "ADNEW029928", "ADNEW029930", "ADNEW029932", "ADNEW029936", "ADNEW029938", "ADNEW029953", "ADNEW029955", "ADNEW029956", "ADNEW029957", "ADNEW029958", "ADNEW029959", "ADNEW029960", "ADNEW029961", "ADNEW029962", "ADNEW029963", "ADNEW029964", "ADNEW029965", "ADNEW029976", "ADNEW029977", "ADNEW029981", "ADNEW029982", "ADNEW029983", "ADNEW029984", "ADNEW029991", "ADNEW029992", "ADNEW030005", "ADNEW030006", "ADNEW030007", "ADNEW030008", "ADNEW030010", "ADNEW030012", "ADNEW030031", "ADNEW030037", "ADNEW030165", "ADNEW030196", "ADNEW030223", "ADNEW030234", "ADNEW030245", "ADNEW030284", "ADNEW030913", "ADNEW031160", "ADNEW031243", "ADNEW031244", "ADNEW031245", "ADNEW031246", "ADNEW031247", "ADNEW031248", "ADNEW031249", "ADNEW031250", "ADNEW031251", "ADNEW031266", "ADNEW031267", "ADNEW031268", "ADNEW031269", "ADNEW031270", "ADNEW031271", "ADNEW031272", "ADNEW031293", "ADNEW031294", "ADNEW031295", "ADNEW031296", "ADNEW031297", "ADNEW031298", "ADNEW031299", "ADNEW031453", "ADNEW031458", "ADNEW031681", "ADNEW031693", "ADNEW031706", "ADNEW031707", "ADNEW031753", "ADNEW031754", "ADNEW031755", "ADNEW031762", "ADNEW031899", "ADNEW031905", "ADNEW031978", "ADNEW031979", "ADNEW031981", "ADNEW032005", "ADNEW032049", "ADNEW032050", "ADNEW032077", "ADNEW032079", "ADNEW032216", "ADNEW032221", "ADNEW032229", "ADNEW032254", "ADNEW032256", "ADNEW032286", "ADNEW032311", "ADNEW032385", "ADNEW032393", "ADNEW032559", "ADNEW032560", "ADNEW032620", "ADNEW032625", "ADNEW032648", "ADNEW032649", "ADNEW032689", "ADNEW032690", "ADNEW032739", "ADNEW032752", "ADNEW032753", "ADNEW032754", "ADNEW032755", "ADNEW032756", "ADNEW032757", "ADNEW032758", "ADNEW032765", "ADNEW032766", "ADNEW032849", "ADNEW034183", "ADNEW034202", "ADNEW034203", "ADNEW034205", "ADNEW034206", "ADNEW034247", "ADNEW034250", "ADNEW034251", "ADNEW034272", "ADNEW034273", "ADNEW034399", "ADNEW034400", "ADNEW034405", "ADNEW034477", "ADNEW034478", "ADNEW034560", "ADNEW034564", "ADNEW034587", "ADNEW034588", "ADNEW034630", "ADNEW034631", "ADNEW034632", "ADNEW034639", "ADNEW034643", "ADNEW034792", "ADNEW034798", "ADNEW034802", "ADNEW034836", "ADNEW034875", "ADNEW034883", "ADNEW034891", "ADNEW034898", "ADNEW034899", "ADNEW034900", "ADNEW034901", "ADNEW034902", "ADNEW034903", "ADNEW034904", "ADNEW034905", "ADNEW034906", "ADNEW034907", "ADNEW034908", "ADNEW034909", "ADNEW034918", "ADNEW034919", "ADNEW034920", "ADNEW034921", "ADNEW034922", "ADNEW034923", "ADNEW034924", "ADNEW034925", "ADNEW034926", "ADNEW034927", "ADNEW034928", "ADNEW034929", "ADNEW034930", "ADNEW034931", "ADNEW034932", "ADNEW034933", "ADNEW034934", "ADNEW034935", "ADNEW034936", "ADNEW034937", "ADNEW034938", "ADNEW034939", "ADNEW034940", "ADNEW034941", "ADNEW035104", "ADNEW035105", "ADNEW035106", "ADNEW035107", "ADNEW035108", "ADNEW035109", "ADNEW035549", "ADNEW035587", "ADNEW035730", "ADNEW035744", "ADNEW035935", "ADNEW037439", "ADNEW037635", "ADNEW037649", "ADNEW037819", "ADNEW037939", "ADNEW037948", "ADNEW037951", "ADNEW037952", "ADNEW037953", "ADNEW037954", "ADNEW037955", "ADNEW037956", "ADNEW037957", "ADNEW037958", "ADNEW037959", "ADNEW037962", "ADNEW038191", "ADNEW038318", "ADNEW038335", "ADNEW038336", "ADNEW038337", "ADNEW038338", "ADNEW038339", "ADNEW038340", "ADNEW038357", "ADNEW038378", "ADNEW038380", "ADNEW038381", "ADNEW038410", "ADNEW038411", "ADNEW038420", "ADNEW038421", "ADNEW038422", "ADNEW038423", "ADNEW038424", "ADNEW038425", "ADNEW038426", "ADNEW038427", "ADNEW038428", "ADNEW038429", "ADNEW038450", "ADNEW038451", "ADNEW038545", "ADNEW038546", "ADNEW038553", "ADNEW038554", "ADNEW039211", "ADNEW039234", "ADNEW039300", "ADNEW039301", "ADNEW039339", "ADNEW039510", "ADNEW039515", "ADNEW039551", "ADNEW039552", "ADNEW039575", "ADNEW039577", "ADNEW039610", "ADNEW039612", "ADNEW039613", "ADNEW039614", "ADNEW039661", "ADNEW039716", "ADNEW039736", "ADNEW039783", "ADNEW039831", "ADNEW039832", "ADNEW039833", "ADNEW039834", "ADNEW039851", "ADNEW039852", "ADNEW039932", "ADNEW039953", "ADNEW039958", "ADNEW039959", "ADNEW039963", "ADNEW040027", "ADNEW040062", "ADNEW040063", "ADNEW040064", "ADNEW040065", "ADNEW040066", "ADNEW040067", "ADNEW040068", "ADNEW040069", "ADNEW040070", "ADNEW040071", "ADNEW040072", "ADNEW040073", "ADNEW040074", "ADNEW040075", "ADNEW040138", "ADNEW040205", "ADNEW040206", "ADNEW040207", "ADNEW040208", "ADNEW040317", "ADNEW040318", "ADNEW040406", "ADNEW040605", "ADNEW040706", "ADNEW040710", "ADNEW040827", "ADNEW041116", "ADNEW041200", "ADNEW041295", "ADNEW041522", "ADNEW041550", "ADNEW041572", "ADNEW041638", "ADNEW041646", "ADNEW041652", "ADNEW041653", "ADNEW041765", "ADNEW041773", "ADNEW041776", "ADNEW041791", "ADNEW041827", "ADNEW041894", "ADNEW042018", "ADNEW042306", "ADNEW042307", "ADNEW042355", "ADNEW042358", "ADNEW042359", "ADNEW042360", "ADNEW042377", "ADNEW042419", "ADNEW042420", "ADNEW042421", "ADNEW042422", "ADNEW042423", "ADE112873", "ADE112874", "ADE112875", "ADE112876", "ADE112877", "ADE112878", "ADE112879", "ADE112880", "ADE112881", "ADE112882", "ADE112883", "ADE112884", "ADE112885", "ADE112886", "ADE112887", "ADE112888", "ADE112889", "ADE112890", "ADE112891", "ADE112892", "ADE112893", "ADE112894", "ADE112895", "ADE112896", "ADE112897", "ADE112898", "ADE112899", "ADE112900", "ADE112901", "ADE112902", "ADE112903", "ADE112904", "ADE112905", "ADE112906", "ADE112907", "ADE112908", "ADE112909", "ADE112910", "ADE112911", "ADE112912", "ADE112913", "ADE112914", "ADE112915", "ADE112916", "ADE112917", "ADE112918", "ADE112919", "ADE112920", "ADE112921", "ADE112922", "ADE112923", "ADE112924", "ADE112925", "ADE112926", "ADE112927", "ADE112928", "ADE112929", "ADE112930", "ADE112931", "ADE112932", "ADE112933", "ADE112934", "ADE112935", "ADE112936", "ADE112937", "ADE112938", "ADE112956", "ADE113663", "ADE113830", "ADE113832", "ADE113833", "ADE114049", "ADE114077", "ADE114080", "ADE114123", "ADE114150", "ADE114360", "ADE114457", "ADE114510", "ADE114511", "ADE114516", "ADE114517", "ADE114519", "ADE114520", "ADE114523", "ADE114524", "ADE114525", "ADE114808", "ADE114809", "ADE115139", "ADE115140", "ADE115261", "ADE115262", "ADE115263", "ADE115264", "ADE115265", "ADE115273", "ADE115274", "ADE115275", "ADE116086", "ADNEW042424", "ADNEW042425", "ADNEW042426", "ADNEW042427", "ADNEW042428", "ADNEW042429", "ADNEW042430", "ADNEW042434", "ADNEW042452", "ADNEW042592", "ADNEW042592", "ADNEW042595", "ADNEW042748", "ADNEW044640", "ADNEW046041", "ADNEW046042", "ADNEW046045", "ADNEW046046", "ADNEW046072", "ADNEW046157", "ADNEW046734", "ADNEW047174", "ADNEW047262", "ADNEW047274", "ADNEW047275", "ADNEW047276", "ADNEW047282", "ADNEW047283", "ADNEW047284", "ADNEW047285", "ADNEW047294", "ADNEW047320", "ADNEW047321", "ADNEW047324", "ADNEW047337", "ADNEW047380", "ADNEW047413", "ADNEW047418", "ADNEW047425", "ADNEW047436", "ADNEW047437", "ADNEW047439", "ADNEW047440", "ADNEW047465", "ADNEW047560", "ADNEW047561", "ADNEW047608", "ADNEW047619", "ADNEW050031", "ADNEW050109", "ADNEW050584", "ADNEW050586", "ADNEW050589", "ADNEW050655", "ADNEW050660", "ADNEW050839", "ADNEW050932", "ADNEW050952", "ADNEW050974", "ADNEW050975", "ADNEW050976", "ADNEW050977", "ADNEW050978", "ADNEW050979", "ADNEW050980", "ADNEW050981", "ADNEW050983", "ADNEW050984", "ADNEW050985", "ADNEW050986", "ADNEW050987", "ADNEW050990", "ADNEW050991", "ADNEW050992", "ADNEW050993", "ADNEW050994", "ADNEW050995", "ADNEW050996", "ADNEW050997", "ADNEW050998", "ADNEW050999", "ADNEW051000", "ADNEW051001", "ADNEW051002", "ADNEW051003", "ADNEW051004", "ADNEW051005", "ADNEW051006", "ADNEW051007", "ADNEW051031", "ADNEW051034", "ADNEW051049", "ADNEW051053", "ADNEW051055", "ADNEW051059", "ADNEW051060", "ADNEW051061", "ADNEW051062", "ADNEW051063", "ADNEW051064", "ADNEW051065", "ADNEW051066", "ADNEW051067", "ADNEW051068", "ADNEW051099", "ADNEW051100", "ADNEW051101", "ADNEW051102", "ADNEW051172", "ADNEW051174", "ADNEW051180", "ADNEW051184", "ADNEW051186", "ADNEW051362", "ADNEW051387", "ADNEW051388", "ADNEWDT0853", "ADNEWDT0854", "ADNEWDT0856", "ADNEWDT0858", "ADNEWDT0859", "ADNEWDT0861", "ADNEWDT0862", "ADNEWDT0863", "ADNEWDT1506", "ADNEWDT1532", "ADNEWDT1672", "KPMI0285", "KPMI0286", "KPMI0287", "KPMI0288", "KPMI0289", "KPMI0290", "KPMI0291", "KPMI0292", "KPMI0293", "KPMI0294", "KPMI0295", "KPMI0296", "KPMI0297", "KPMI0298", "KPMI0299", "KPMI0300", "KPMI0301", "KPMI0302", "KPMI0303", "KPMI0304", "KPMI0305", "KPMI0306", "KPMI0307", "KPMI0308", "KPMI0309", "KPMI0310", "KPMI0311", "KPMI0312", "KPMI0313", "KPMI0314", "KPMI0315", "KPMI0316", "KPMI0317", "KPMI0318", "KPMI0319", "KPMI0320", "KPMI0321", "KPMI0322", "KPMI0323", "KPMI0324", "KPMI0325", "KPMI0326", "KPMI0327", "KPMI0328", "KPMI0329", "KPMI0330", "KPMI0331", "KPMI0332", "KPMI0333", "KPMI0334", "KPMI0335", "KPMI0336", "KPMI0566", "KPMI0567", "KPMI0568", "KPMI0569", "KPMI0570", "KPMI0571", "KPMI0572", "KPMI0573", "KPMI0574", "KPMI0575", "KPMI0576", "KPMI0577", "KPMI0578", "KPMI0579", "KPMI0580", "KPMI0581", "KPMI0582", "KPMI0583", "KPMI0584", "KPMI0585", "KPMI0586", "KPMI0587", "KPMI0588", "KPMI0589", "KPMI0590", "KPMI0591", "KPMI0592", "KPMI0593", "KPMI0594", "KPMI0595", "KPMI0596", "KPMI0597", "KPMI0598", "KPMI0599", "KPMI0600", "KPMI0601", "KPMI0602", "KPMI0603", "KPMI0604", "KPMI0605", "KPMI0606", "KPMI0607", "KPMI0608", "KPMI0609", "KPMI0610", "KPMI0611", "KPMI0612", "KPMI0613", "KPMI0614", "KPMI0615", "KPMI0616", "KPMI0617", "KPMI0618", "KPMI0619", "KPMI0620", "KPMI0621", "KPMI0622", "KPMI0623", "KPMI0624", "KPMI0625", "KPMI0626", "KPMI0627", "KPMI0628", "KPMI0629", "KPMI0630", "KPMI0631", "KPMI0632", "KPMI0633", "KPMI0634", "KPMI0635", "KPMI0636", "KPMI0637", "KPMI0638", "KPMI0639", "KPMI0640", "KPMI0641", "KPMI0642", "KPMI0643", "KPMI0644", "KPMI0645", "KPMI0646", "KPMI0647", "KPMI0648", "KPMI0649", "KPMI0650", "KPMI0651", "KPMI0652", "KPMI0653", "KPMI0654", "KPMI0655", "KPMI0656", "KPMI0657", "KPMI0658", "KPMI0659", "KPMI0660", "KPMI0661", "KPMI0662", "KPMI0663", "KPMI0664", "KPMI0665", "KPMI0666", "KPMI0667", "KPMI0668", "KPMI0669", "KPMI0670", "KPMI0861", "KPMI0862", "KPMI0863", "KPMI0864", "KPMI0865", "KPMI0866", "KPMI0867", "KPMI0868", "KPMI0869", "KPMI0870", "KPMI0871", "KPMI0872", "KPMI0873", "KPMI0874", "KPMI0875", "KPMI0876", "KPMI0877", "KPMI0878", "KPMI0879", "KPMI0880", "KPMI0881", "KPMI0882", "KPMI0883", "KPMI0884", "KPMI0885", "KPMI0886", "KPMI0887", "KPMI0888", "KPMI0889", "KPMI0890", "KPMI0891", "KPMI0892", "KPMI0893", "KPMI0894", "KPMI0895", "KPMI0896", "KPMI0897", "KPMI0898", "KPMI0899", "KPMI0900", "KPMI0901", "KPMI0902", "KPMI0903", "KPMI0904", "KPMI0905", "KPMI0906", "KPMI0907", "KPMI0908", "KPMI0909", "KPMI0910", "KPMI0911", "KPMI0912", "KPMI0913", "KPMI0914", "KPMI0915", "KPMI0916", "KPMI0917", "KPMI0918", "KPMI0919", "KPMI0920", "KPMI0921", "KPMI0922", "KPMI0923", "KPMI0924", "KPMI0925", "KPMI0926", "KPMI0927", "KPMI0928", "KPMI0929", "KPMI0930", "KPMI0931", "KPMI0932", "KPMI0933", "KPMI0934", "KPMI0935", "KPMI0936", "KPMI0937", "KPMI0938", "KPMI0939", "KPMI0940", "KPMI0941", "KPMI0942", "KPMI0943", "KPMI0944", "KPMI0945", "KPMI0946", "KPMI0947", "KPMI0948", "KPMI0949", "KPMI0950", "KPMI0951", "KPMI0952", "KPMI0953", "KPMI0954", "KPMI0955", "KPMI0956", "KPMI0957", "KPMI0958", "KPMI0959", "KPMI0960", "KPMI0961", "KPMI0962", "KPMI0963", "KPMI0964", "KPMI0965", "KPMI0966", "KPMI0967", "KPMI0968", "KPMI0969", "KPMI0970", "KPMI0971", "KPMI0972", "KPMI0973", "KPMI0974", "KPMI0975", "KPMI0976", "KPMI0977", "KPMI0978", "KPMI0979", "KPMI0980", "KPMI0981", "KPMI0982", "KPMI0983", "KPMI0984", "KPMI0985", "KPMI0986", "KPMI0987", "KPMI0988", "KPMI0989", "KPMI0990", "KPMI0991", "KPMI0992", "KPMI0993", "KPMI0994", "KPMI0995", "KPMI0996", "KPMI0997", "KPMI0998", "KPMI0999", "KPMI1000", "KPMI1001", "KPMI1002", "KPMI1003", "KPMI1004", "KPMI1005", "KPMI1006", "KPMI1007", "KPMI1008", "KPMI1009", "KPMI1010", "KPMI1011", "KPMI1012", "KPMI1013", "KPMI1014", "KPMI1015", "KPMI1016", "KPMI1017", "KPMI1018", "KPMI1019", "KPMI1020", "KPMI1021", "KPMI1022", "KPMI1023", "KPMI1024", "KPMI1025", "KPMI1026", "KPMI1027", "KPMI1028", "KPMI1029", "KPMI1030", "KPMI1031", "KPMI1032", "KPMI1033", "KPMI1034", "KPMI1035", "KPMI1036", "KPMI1037", "KPMI1038", "KPMI1039", "KPMI1040", "KPMI1041", "KPMI1042", "KPMI1043", "KPMI1044", "KPMI1045", "KPMI1046", "KPMI1047", "KPMI1048", "KPMI1049", "KPMI1050", "KPMI1051", "KPMI1052", "KPMI1053", "KPMI1054", "KPMI1055", "KPMI1056", "KPMI1057", "KPMI1058", "KPMI1059", "KPMI1060", "KPMI1061", "KPMI1062", "KPMI1063", "KPMI1064", "KPMI1065", "KPMI1066", "KPMI1067", "KPMI1068", "KPMI1069", "KPMI1070", "KPMI1071", "KPMI1607", "KPMI1608", "KPMI1609", "KPMI1610", "KPMI1611", "KPMI1612", "KPMI1613", "KPMI1614", "KPMI1615", "KPMI1616", "KPMI1617", "KPMI1618", "KPMI1619", "KPMI1620", "KPMI1621", "KPMI1622", "KPMI1623", "KPMI1624", "KPMI1625", "KPMI1626", "KPMI1627", "KPMI1628", "KPMI1629", "KPMI1630", "KPMI1631", "KPMI1632", "KPMI1633", "KPMI1634", "KPMI1635", "KPMI1636", "KPMI1637", "KPMI1638", "KPMI1639", "KPMI1640", "KPMI1641", "KPMI1642", "KPMI1643", "KPMI1644", "KPMI1645", "KPMI1646", "KPMI1647", "KPMI1648", "KPMI1649", "KPMI1650", "KPMI1651", "KPMI1652", "KPMI1653", "KPMI1654", "KPMI1655", "KPMI1656", "KPMI1657", "KPMI1658", "KPMI1659", "KPMI1660", "KPMI1661", "KPMI1662", "KPMI1663", "KPMI1664", "KPMI1665", "KPMI1666", "KPMI1667", "KPMI1668", "KPMI1669", "KPMI1670", "KPMI1671", "KPMI1672", "KPMI1673", "KPMI1674", "KPMI1675", "KPMI1676", "KPMI1677", "KPMI1678", "KPMI1679", "KPMI1680", "KPMI1681", "KPMI1682", "KPMI1683", "KPMI1684", "KPMI1685", "KPMI1686", "KPMI1687", "KPMI1688", "KPMI1689", "KPMI1690", "KPMI1691", "KPMI1692", "KPMI1693", "KPMI1694", "KPMI1695", "KPMI1696", "KPMI1697", "KPMI1698", "KPMI1699", "KPMI1700", "KPMI1701", "KPMI1702", "KPMI1703", "KPMI1704", "KPMI1705", "KPMI1706", "KPMI1707", "KPMI1708", "KPMI1709", "KPMI1710", "KPMI1711", "KPMI1712", "KPMI1713", "KPMI1714", "KPMI1715", "KPMI1716", "KPMI1717", "KPMI1718", "KPMI1719", "KPMI1720", "KPMI1721", "KPMI1722", "KPMI1723", "KPMI1724", "KPMI1725", "KPMI1726", "KPMI1727", "KPMI1728", "KPMI1729", "KPMI1730", "KPMI1731", "KPMI1732", "KPMI1733", "KPMI1734", "KPMI1735", "KPMI1736", "KPMI1737", "KPMI1738", "KPMI1739", "KPMI1740", "KPMI1741", "KPMI1742", "KPMI1743", "KPMI1744", "KPMI1745", "KPMI1746", "KPMI1747", "KPMI1748", "KPMI1749", "KPMI1750", "KPMI1751", "KPMI1752", "KPMI1753", "KPMI1754", "KPMI1755", "KPMI1756", "KPMI1757", "KPMI1758", "KPMI1759", "KPMI1760", "KPMI1761", "KPMI1762", "KPMI1763", "KPMI1764", "KPMI1765", "KPMI1766", "KPMI1864", "KPMI1865", "KPMI1866", "KPMI1867", "KPMI1868", "KPMI1869", "KPMI1870", "KPMI1871", "KPMI1872", "KPMI1873", "KPMI1874", "KPMI1875", "KPMI1876", "KPMI1877", "KPMI1878", "KPMI1879", "KPMI1880", "KPMI1901", "KPMI1902", "KPMI1903", "KPMI1904", "KPMI1905", "KPMI1906", "KPMI1907", "KPMI1908", "KPMI1909", "KPMI1910", "KPMI1911", "KPMI1930", "KPMI1931", "KPMI1932", "KPMI1933", "KPMI1934", "KPMI1935", "KPMI1936", "KPMI1937", "KPMI1938", "KPMI1939", "KPMI1940", "KPMI1941", "KPMI1942", "KPMI1943", "KPMI1944", "KPMI1945", "KPMI1946", "KPMI1966", "KPMI1967", "KPMI1968", "KPMI1969", "KPMI1970", "KPMI1971", "KPMI1972", "KPMI1973", "KPMI1974", "KPMI1975", "KPMI1976", "KPMI1985", "KPMI1986", "KPMI1993", "KPMI1995", "KPMI1996", "KPMI1999", "KPMI2031", "KPMI2036", "KPMI2037", "KPMI2041", "KPMI2055", "KPMI2062", "KPMI2067", "KPMI2074", "KPMI2530", "KPMI2531", "KPMI2532", "KPMI2533", "KPMI2534", "KPMI2535", "KPMI2536", "KPMI2538", "KPMI2539", "KPMI2540", "KPMI2541", "KPMI2542", "KPMI2543", "ADE116087", "ADE116088", "ADE116521", "ADE116522", "ADE116523", "ADE117182", "ADE117184", "ADE117185", "ADE117186", "ADE117190", "ADE117192", "ADE117193", "ADE117195", "ADE117197", "ADE117198", "ADE117199", "ADE117200", "ADE117201", "ADE117202", "ADE117203", "ADE117204", "ADE117205", "ADE117206", "ADE117207", "ADE117213", "ADE117214", "ADE117215", "ADE117216", "ADE117514", "ADE117730", "ADE117731", "ADE117732", "ADE117733", "ADE117734", "ADE117735", "ADE117736", "ADE117737", "ADE117738", "ADE117742", "ADE117743", "ADE117744", "ADE119008", "ADE119193", "ADE119852", "ADE119853", "ADE119854", "ADE120597", "ADE120675", "ADE120709", "ADE121017", "ADE121111", "ADE121225", "ADE121360", "ADE121365", "ADE121522", "ADE121552", "ADE121562", "ADE121565", "ADE121636", "ADE121637", "ADE121776", "ADE121777", "ADE121779", "ADE121786", "ADE121787", "ADE121788", "ADE121893", "ADE121894", "ADE121897", "ADE121957", "ADE121958", "ADE121961", "ADE121992", "ADE122064", "ADE122065", "ADE122068", "ADE122150", "ADE122151", "ADE122152", "ADE122419", "ADE122436", "ADE122441", "ADE122448", "ADE122486", "ADE122489", "ADE122527", "ADE122528", "ADE122529", "ADE122562", "ADE122563", "ADE122566", "ADE122639", "ADE122707", "ADE122756", "ADE122837", "ADE122838", "ADE122839", "ADE122871", "ADE122872", "ADE122890", "ADE122891", "ADE122962", "ADE123053", "ADE123222", "ADE123290", "ADE123351", "ADE123352", "ADE123353", "ADE123354", "ADE123355", "ADE123589", "ADE123590", "ADE123729", "ADE124133", "ADE124134", "ADE124135", "ADE124136", "ADE124150", "ADE124163", "ADE124164", "ADE124337", "ADE124362", "ADE124363", "ADE124365", "ADE124366", "ADE124370", "ADE124371", "ADE124372", "ADE124373", "ADE124399", "ADE124414", "ADE124415", "ADE124416", "ADE124459", "ADE124470", "ADE124471", "ADE124490", "ADE124491", "ADE124492", "ADE124505", "ADE124506", "ADE124507", "ADE124508", "ADE124509", "ADE124510", "ADE124511", "ADE124512", "ADE124599", "ADE124600", "ADE124601", "ADE124602", "ADE124606", "ADE124607", "ADE124608", "ADE124610", "ADE124611", "ADE124612", "ADE124613", "ADE124614", "ADE124615", "ADE124619", "ADE124620", "ADE124621", "ADE124622", "ADE124630", "ADE124852", "ADE124899", "ADE125003", "ADE125004", "ADE125022", "ADE125023", "ADE125024", "ADE125025", "ADE125149", "ADE125247", "ADE125248", "ADE125249", "ADE125367", "ADN000103", "ADN000183", "ADN000472", "ADNEW000593", "ADNEW000599", "ADNEW000711", "ADNEW000716", "ADNEW000723", "ADNEW002036", "ADNEW002820", "ADNEW004188", "ADNEW004344", "ADNEW004810", "ADNEW005440", "ADNEW005569", "ADNEW005570", "ADNEW005613", "ADNEW005614", "ADNEW005622", "ADNEW005625", "ADNEW005645", "ADNEW005657", "ADNEW005712", "ADNEW005713", "ADNEW005728", "ADNEW005729", "ADNEW005752", "ADNEW005753", "ADNEW005826", "ADNEW005827", "ADNEW005843", "ADNEW005870", "ADNEW005871", "ADNEW005887", "ADNEW005888", "ADNEW005906", "ADNEW005907", "ADNEW005919", "ADNEW005920", "ADNEW005945", "ADNEW005946", "ADNEW005963", "ADNEW005964", "ADNEW005975", "ADNEW005976", "ADNEW005983", "ADNEW005984", "ADNEW006003", "ADNEW006004", "ADNEW006015", "ADNEW006016", "ADNEW006152", "ADNEW006153", "ADNEW006170", "ADNEW006171", "ADNEW006198", "ADNEW006199", "ADNEW006207", "ADNEW006208", "ADNEW006214", "ADNEW006215", "ADNEW006225", "ADNEW006230", "ADNEW006239", "ADNEW006240", "ADNEW006251", "ADNEW006252", "ADNEW006269", "ADNEW006270", "ADNEW006276", "ADNEW006283", "ADNEW006292", "ADNEW006293", "ADNEW006303", "ADNEW006304", "ADNEW006319", "ADNEW006320", "ADNEW006342", "ADNEW006343", "ADNEW006358", "ADNEW006359", "ADNEW006369", "ADNEW006370", "ADNEW006383", "ADNEW006384", "ADNEW006390", "ADNEW006391", "ADNEW006451", "ADNEW006454", "ADNEW006455", "ADNEW006456", "ADNEW006599", "ADNEW006601", "ADNEW006602", "ADNEW006604", "ADNEW006920", "ADNEW006921", "ADNEW006928", "ADNEW006931", "ADNEW006934", "ADNEW006937", "ADNEW006947", "ADNEW006950", "ADNEW006953", "ADNEW006956", "ADNEW006961", "ADNEW006962", "ADNEW006976", "ADNEW006977", "ADNEW006992", "ADNEW006993", "ADNEW007010", "ADNEW007011", "ADNEW007021", "ADNEW007022", "ADNEW007033", "ADNEW007036", "ADNEW007047", "ADNEW007049", "ADNEW007053", "ADNEW007064", "ADNEW007070", "ADNEW007076", "ADNEW007104", "ADNEW007107", "ADNEW007110", "ADNEW007120", "ADNEW007129", "ADNEW007140", "ADNEW007149", "ADNEW007168", "ADNEW007180", "ADNEW007199", "ADNEW007218", "ADNEW007230", "ADNEW007248", "ADNEW007254", "ADNEW007266", "ADNEW007283", "ADNEW007295", "ADNEW007302", "ADNEW007336", "ADNEW007436", "ADNEW007796", "ADNEW007809", "ADNEW007819", "ADNEW007824", "ADNEW007839", "ADNEW007846", "ADNEW007866", "ADNEW007877", "ADNEW007889", "ADNEW007901", "ADNEW007908", "ADNEW007920", "ADNEW007932", "ADNEW007944", "ADNEW007961", "ADNEW007968", "ADNEW007980", "ADNEW007996", "ADNEW008009", "ADNEW008014", "ADNEW008055", "ADNEW008073", "ADNEW008084", "ADNEW008094", "ADNEW008104", "ADNEW008122", "ADNEW008135", "ADNEW008146", "ADNEW008153", "ADNEW008154", "ADNEW008176", "ADNEW008196", "ADNEW008209", "ADNEW008219", "ADNEW008324", "ADNEW008421", "ADNEW008813", "ADNEW008984", "ADNEW009857", "ADNEW009858", "ADNEW009872", "ADNEW009897", "ADNEW009930", "ADNEW009931", "ADNEW009948", "ADNEW010261", "ADNEW010317", "ADNEW010359", "ADNEW011276", "ADNEW011281", "ADNEW011282", "ADNEW011283", "ADNEW011285", "ADNEW011288", "ADNEW011290", "ADNEW011291", "ADNEW011292", "ADNEW011293", "ADNEW011296", "ADNEW011297", "ADNEW011583", "ADNEW012104", "ADNEW012162", "ADNEW012163", "ADNEW012198", "ADNEW012229", "ADNEW012354", "ADNEW012355", "ADNEW012387", "ADNEW012388", "ADNEW012399", "ADNEW012454", "ADNEW012455", "ADNEW012548", "ADNEW012622", "ADNEW012624", "ADNEW012627", "ADNEW012630", "ADNEW012631", "ADNEW012632", "ADNEW012650", "ADNEW012651", "ADNEW012682", "ADNEW012700", "ADNEW012719", "ADNEW012732", "ADNEW012760", "ADNEW012769", "ADNEW012812", "ADNEW012816", "ADNEW012839", "ADNEW012986", "ADNEW012987", "ADNEW012988", "ADNEW013007", "ADNEW013008", "ADNEW013009", "ADNEW013046", "ADNEW013075", "ADNEW013076", "ADNEW013077", "ADNEW013081", "ADNEW013082", "ADNEW013127", "ADNEW013131", "ADNEW013135", "ADNEW013145", "ADNEW013148", "ADNEW013150", "ADNEW013276", "ADNEW013277", "ADNEW013278", "ADNEW013419", "ADNEW013428", "ADNEW013429", "ADNEW013430", "ADNEW013431", "ADNEW013432", "ADNEW013433", "ADNEW013436", "ADNEW013437", "ADNEW013438", "ADNEW013729", "ADNEW014094", "ADNEW014146", "ADNEW014195", "ADNEW014196", "ADNEW014197", "ADNEW014198", "ADNEW014200", "ADNEW014201", "ADNEW014202", "ADNEW014203", "ADNEW014204", "ADNEW014205", "ADNEW014206", "ADNEW014207", "ADNEW014208", "ADNEW014209", "ADNEW014210", "ADNEW014211", "ADNEW014212", "ADNEW014213", "ADNEW014214", "ADNEW014215", "ADNEW014216", "ADNEW014217", "ADNEW014218", "ADNEW014219", "ADNEW014220", "ADNEW014221", "ADNEW014222", "ADNEW014223", "ADNEW014224", "ADNEW014225", "ADNEW014226", "ADNEW014227", "ADNEW014228", "ADNEW014229", "ADNEW014230", "ADNEW014231", "ADNEW014232", "ADNEW014233", "ADNEW014234", "ADNEW014235", "ADNEW014236", "ADNEW014237", "ADNEW014238", "ADNEW014239", "ADNEW014240", "ADNEW014241", "ADNEW014242", "ADNEW014243", "ADNEW014244", "ADNEW014245", "ADNEW014246", "ADNEW014247", "ADNEW014248", "ADNEW014249", "ADNEW014275", "ADNEW014276", "ADNEW014277", "ADNEW014278", "ADNEW014279", "ADNEW014280", "ADNEW014281", "ADNEW014282", "ADNEW014283", "ADNEW014284", "ADNEW014285", "ADNEW014286", "ADNEW014287", "ADNEW014288", "ADNEW014289", "ADNEW014290", "ADNEW014291", "ADNEW014292", "ADNEW014470", "ADNEW014500", "ADNEW014501", "ADNEW014509", "ADNEW014513", "ADNEW014514", "ADNEW014516", "ADNEW014517", "ADNEW014518", "ADNEW014519", "ADNEW014520", "ADNEW014521", "ADNEW014522", "ADNEW014523", "ADNEW014524", "ADNEW014525", "ADNEW014526", "ADNEW014527", "ADNEW014528", "ADNEW014529", "ADNEW014530", "ADNEW014531", "ADNEW014532", "ADNEW014533", "ADNEW014534", "ADNEW014535", "ADNEW014536", "ADNEW014537", "ADNEW014538", "ADNEW014539", "ADNEW014540", "ADNEW014541", "ADNEW014542", "ADNEW014543", "ADNEW014544", "ADNEW014545", "ADNEW014546", "ADNEW014547", "ADNEW014548", "ADNEW014549", "ADNEW014550", "ADNEW014551", "ADNEW014552", "ADNEW014553", "ADNEW014554", "ADNEW014555", "ADNEW014556", "ADNEW014557", "ADNEW014558", "ADNEW014559", "ADNEW014560", "ADNEW014561", "ADNEW014562", "ADNEW014563", "ADNEW014564", "ADNEW014565", "ADNEW014566", "ADNEW014567", "ADNEW014568", "ADNEW014569", "ADNEW014570", "ADNEW014571", "ADNEW014572", "ADNEW014573", "ADNEW014574", "ADNEW014575", "ADNEW014576", "ADNEW014581", "ADNEW014582", "ADNEW014602", "ADNEW014603", "ADNEW014604", "ADNEW014605", "ADNEW014606", "ADNEW014607", "ADNEW014608", "ADNEW014609", "ADNEW014610", "ADNEW014611", "ADNEW014612", "ADNEW014613", "ADNEW014614", "ADNEW014615", "ADNEW014616", "ADNEW014618", "ADNEW014620", "ADNEW014720", "ADNEW014721", "ADNEW014722", "ADNEW014723", "ADNEW014724", "ADNEW014725", "ADNEW014726", "ADNEW014727", "ADNEW014728", "ADNEW014729", "ADNEW014730", "ADNEW014731", "ADNEW014732", "ADNEW014733", "ADNEW014734", "ADNEW014735", "ADNEW014736", "ADNEW014737", "ADNEW014738", "ADNEW014749", "ADNEW014750", "ADNEW014751", "ADNEW014752", "ADNEW014753", "ADNEW014754", "ADNEW014755", "ADNEW014756", "ADNEW014757", "ADNEW014758", "ADNEW014759", "ADNEW014760", "ADNEW014761", "ADNEW014762", "ADNEW014763", "ADNEW014764", "ADNEW014785", "ADNEW014786", "ADNEW014787", "ADNEW014788", "ADNEW014789", "ADNEW014790", "ADNEW014791", "ADNEW014792", "ADNEW014793", "ADNEW014794", "ADNEW014795", "ADNEW014796", "ADNEW014797", "ADNEW014798", "ADNEW014799", "ADNEW014800", "ADNEW014801", "ADNEW014802", "ADNEW014803", "ADNEW014804", "ADNEW014805", "ADNEW014806", "ADNEW014807", "ADNEW014808", "ADNEW014809", "ADNEW014810", "ADNEW014811", "ADNEW014812", "ADNEW014813", "ADNEW014814", "ADNEW014815", "ADNEW014816", "ADNEW014817", "ADNEW014818", "ADNEW014819", "ADNEW014820", "ADNEW014823", "ADNEW014880", "ADNEW014883", "ADNEW014913", "ADNEW014914", "ADNEW014915", "ADNEW014916", "ADNEW014917", "ADNEW014918", "ADNEW014919", "ADNEW014920", "ADNEW014921", "ADNEW014922", "ADNEW014923", "ADNEW014924", "ADNEW014925", "ADNEW014926", "ADNEW014927", "ADNEW014928", "ADNEW014929", "ADNEW014930", "ADNEW014931", "ADNEW014932", "ADNEW014933", "ADNEW014934", "ADNEW014935", "ADNEW014936", "ADNEW014937", "ADNEW014938", "ADNEW014939", "ADNEW014940", "ADNEW014941", "ADNEW014942", "ADNEW014943", "ADNEW014944", "ADNEW014945", "ADNEW014946", "ADNEW014947", "ADNEW014948", "ADNEW014949", "ADNEW014954", "ADNEW014955", "ADNEW014956", "ADNEW014957", "ADNEW014958", "ADNEW014959", "ADNEW014960", "ADNEW014961", "ADNEW014962", "ADNEW014963", "ADNEW014964", "ADNEW014965", "ADNEW014966", "ADNEW014967", "ADNEW014968", "ADNEW014970", "ADNEW014971", "ADNEW014972", "ADNEW014973", "ADNEW014974", "ADNEW014975", "ADNEW015026", "ADNEW015027", "ADNEW015028", "ADNEW015029", "ADNEW015030", "ADNEW015031", "ADNEW015032", "ADNEW015033", "ADNEW015034", "ADNEW015035", "ADNEW015036", "ADNEW015037", "ADNEW015038", "ADNEW015039", "ADNEW015040", "ADNEW015041", "ADNEW015042", "ADNEW015043", "ADNEW015191", "ADNEW015192", "ADNEW015193", "ADNEW015194", "ADNEW015195", "ADNEW015196", "ADNEW015197", "ADNEW015198", "ADNEW015199", "ADNEW015200", "ADNEW015201", "ADNEW015202", "ADNEW015203", "ADNEW015204", "ADNEW015205", "ADNEW015206", "ADNEW015207", "ADNEW015208", "ADNEW015209", "ADNEW015210", "ADNEW015211", "ADNEW015212", "ADNEW015213", "ADNEW015214", "ADNEW015215", "ADNEW015216", "ADNEW015243", "ADNEW015245", "ADNEW015246", "ADNEW015250", "ADNEW015256", "ADNEW015257", "ADNEW015258", "ADNEW015264", "ADNEW015265", "ADNEW015270", "ADNEW015271", "ADNEW015272", "ADNEW015275", "ADNEW015276", "ADNEW015277", "ADNEW015278", "ADNEW015347", "ADNEW015468", "ADNEW015469", "ADNEW015477", "ADNEW015478", "ADNEW015479", "ADNEW015480", "ADNEW015481", "ADNEW015482", "ADNEW015483", "ADNEW015484", "ADNEW015485", "ADNEW015486", "ADNEW015487", "ADNEW015488", "ADNEW015489", "ADNEW015490", "ADNEW015491", "ADNEW015523", "ADNEW015524", "ADNEW015525", "ADNEW015526", "ADNEW015527", "ADNEW015528", "ADNEW015529", "ADNEW015530", "ADNEW015531", "ADNEW015532", "ADNEW015533", "ADNEW015534", "ADNEW015535", "ADNEW015536", "ADNEW015537", "ADNEW015538", "ADNEW015539", "ADNEW015540", "ADNEW015541", "ADNEW015542", "ADNEW015543", "ADNEW015544", "ADNEW015545", "ADNEW015546", "ADNEW015547", "ADNEW015548", "ADNEW015549", "ADNEW015550", "ADNEW015551", "ADNEW015552", "ADNEW015553", "ADNEW015554", "ADNEW015555", "ADNEW015556", "ADNEW015557", "ADNEW015597", "ADNEW015600", "ADNEW015611", "ADNEW015686", "ADNEW015712", "ADNEW015801", "ADNEW015802", "ADNEW015809", "ADNEW015844", "ADNEW015845", "ADNEW015846", "ADNEW015847", "ADNEW019003", "ADNEW019004", "ADNEW019005", "ADNEW019006", "ADNEW019007", "ADNEW019008", "ADNEW019068", "ADNEW020124", "ADNEW020130", "ADNEW020131", "ADNEW020132", "ADNEW020133", "ADNEW020134", "ADNEW020135", "ADNEW020136", "ADNEW020252", "ADNEW020253", "ADNEW020254", "ADNEW020255", "ADNEW020256", "ADNEW020257", "ADNEW020258", "ADNEW020259", "ADNEW020260", "ADNEW020261", "ADNEW020262", "ADNEW020263", "ADNEW020264", "ADNEW020265", "ADNEW020266", "ADNEW020267", "ADNEW020268", "ADNEW020269", "ADNEW020270", "ADNEW020271", "ADNEW020272", "ADNEW020273", "ADNEW020274", "ADNEW020275", "ADE064142", "ADE064142", "ADE120671", "ADE120671", "ADE080635", "ADE080973", "ADE080974", "ADE080975", "ADE121093", "ADE121195", "ADE121335", "ADE121354", "ADE121453", "ADNEW000721", "ADNEW012762", "ADNEW012868", "ADNEW012990", "ADNEW013043" };
+
+            var attrList = new List<Prosol_AssetAttributes>();
+            var Qry = Query.In("UniqueId", new BsonArray(lst));
+            attrList = _AssetattriRepository.FindAll(Qry).ToList();
+
+            Dictionary<string, object> row;
+            List<Dictionary<string, object>> attRows = new List<Dictionary<string, object>>();
+            //Dictionary<string, object> row;
+
+            if (attrList != null)
+            {
+                int chCnt = 0;
+                foreach (var code in attrList)
+                {
+                    if (code.Characterisitics != null)
+                    {
+                        foreach (var cha in code.Characterisitics)
+                        {
+                            row = new Dictionary<string, object>();
+                            row.Add("UNIQUE ID", code.UniqueId);
+                            //row.Add("ASSET NO", asset != null ? asset.AssetNo : "");
+                            //row.Add("EQUIPMENT DESCRIPTION", asset != null && asset.Description != null ? asset.Description : "");
+                            row.Add("NOUN", code.Noun);
+                            row.Add("MODIFIER", code.Modifier);
+                            //row.Add("PDESC", charc.PDesc != null ? charc.PDesc : "");
+                            //row.Add("ATTRIBUTE ID", charc.Abbrivation != null ? charc.Abbrivation : "");
+                            row.Add("ATTRIBUTE NAME", cha.Characteristic);
+                            row.Add("ATTRIBUTE ID", getAttributeId(cha.Characteristic));
+                            row.Add("ATTRIBUTE VALUE", cha.Value);
+                            attRows.Add(row);
+                        }
+                    }
+                    else
+                    {
+                        row = new Dictionary<string, object>();
+                        row.Add("UNIQUE ID", code.UniqueId);
+                        //row.Add("ASSET NO", asset != null ? asset.AssetNo : "");
+                        //row.Add("EQUIPMENT DESCRIPTION", asset != null && asset.Description != null ? asset.Description : "");
+                        row.Add("NOUN", code.Noun);
+                        row.Add("MODIFIER", code.Modifier);
+                        //row.Add("PDESC", "");
+                        //row.Add("ATTRIBUTE ID", "");
+                        row.Add("ATTRIBUTE NAME", "");
+                        row.Add("ATTRIBUTE ID", "");
+                        row.Add("ATTRIBUTE VALUE", "");
+                        attRows.Add(row);
+                    }
+                    chCnt++;
+                }
+            }
+
+
+            return attRows;
+        }
+
+        public string getAttributeId(string attr)
+        {
+            string result = "";
+            var query = Query.EQ("Characteristic", attr);
+            var chaLst = _CharateristicRepository.FindAll(query).ToList();
+            if (chaLst != null && chaLst.Count > 0)
+            {
+                result = chaLst[0].Abbrivation;
+            }
+            return result;
         }
         public IEnumerable<Prosol_AssetMaster> trackmulticodelist(string codestr)
         {
@@ -7936,6 +8119,7 @@ namespace Prosol.Core
                                                     row.Add("Unique ID", code.UniqueId);
                                                     row.Add("Asset NO", code.AssetNo);
                                                     row.Add("Equipment Description", code.Description);
+                                                    row.Add("Equipment Long Description", code.Description_);
                                                     //row.Add("L-Legacy", code.Legacy2);
                                                     //   row.Add("ML-Missingvalue", code.Legacy2);
                                                     row.Add("Noun", nm1.Noun);
@@ -8060,6 +8244,7 @@ namespace Prosol.Core
                                                     row.Add("Unique ID", code.UniqueId);
                                                     row.Add("Asset NO", code.AssetNo);
                                                     row.Add("Equipment Description", code.Description);
+                                                    row.Add("Equipment Long Description", code.Description_);
                                                     //row.Add("L-Legacy", code.Legacy2);
                                                     //   row.Add("ML-Missingvalue", code.Legacy2);
                                                     row.Add("Noun", code.Noun);
@@ -8171,6 +8356,7 @@ namespace Prosol.Core
                                             row.Add("Unique ID", code.UniqueId);
                                             row.Add("Asset NO", code.AssetNo);
                                             row.Add("Equipment Description", code.Description);
+                                            row.Add("Equipment Long Description", code.Description_);
                                             //row.Add("L-Legacy", code.Legacy2);
                                             //   row.Add("ML-Missingvalue", code.Legacy2);
                                             row.Add("Noun", code.Noun);
@@ -8288,6 +8474,7 @@ namespace Prosol.Core
                                     row.Add("Unique ID", code.UniqueId);
                                     row.Add("Asset NO", code.AssetNo);
                                     row.Add("Equipment Description", code.Description);
+                                    row.Add("Equipment Long Description", code.Description_);
                                     //row.Add("L-Legacy", code.Legacy2);
                                     //   row.Add("ML-Missingvalue", code.Legacy2);
                                     //  row.Add("ML-Missingvalue", code.Legacy2);
@@ -8393,6 +8580,7 @@ namespace Prosol.Core
                                 row.Add("Unique ID", code.UniqueId);
                                 row.Add("Asset NO", code.AssetNo);
                                 row.Add("Equipment Description", code.Description);
+                                row.Add("Equipment Long Description", code.Description_);
                                 //  row.Add("ML-Missingvalue", code.Legacy2);
                                 row.Add("Noun", "");
                                 row.Add("Modifier", "");
@@ -8496,6 +8684,7 @@ namespace Prosol.Core
                             row.Add("Unique ID", code.UniqueId);
                             row.Add("Asset NO", code.AssetNo);
                             row.Add("Equipment Description", code.Description);
+                            row.Add("Equipment Long Description", code.Description_);
                             //  row.Add("ML-Missingvalue", code.Legacy2);
                             row.Add("Noun", "");
                             row.Add("Modifier", "");
@@ -8584,6 +8773,125 @@ namespace Prosol.Core
             }
 
 
+        }
+
+        public List<Dictionary<string, object>> getallattrdatav(string[] code_split)
+        {
+
+            var lockObject = new object();
+
+            var attrList = new List<Prosol_AssetAttributes>();
+            //var attrList = new List<Prosol_Charateristics>();
+            var Qry = Query.In("UniqueId", new BsonArray(code_split));
+            attrList = _AssetattriRepository.FindAll(Qry).ToList();
+            //var Qry = Query.And(Query.EQ("Noun", "CABLE"), Query.EQ("Modifier", "ELECTRICAL"));
+            //attrList = _db.GetCollection<Prosol_Charateristics>("Prosol_Charateristics").Find(Qry).ToList();
+
+            Dictionary<string, object> row;
+            List<Dictionary<string, object>> attRows = new List<Dictionary<string, object>>();
+            //Dictionary<string, object> row;
+            //var charLst = _db.GetCollection<Prosol_Charateristics>("Prosol_Charateristics").FindAll();
+            //var assetLst = _db.GetCollection<Prosol_AssetMaster>("Prosol_AssetMaster").FindAll();
+
+
+            if (attrList != null)
+            {
+                int chCnt = 0;
+                foreach (var code in attrList)
+                {
+                    if (code.Characterisitics != null)
+                    {
+                        foreach (var cha in code.Characterisitics)
+                        {
+                            row = new Dictionary<string, object>();
+                            row.Add("UNIQUE ID", code.UniqueId);
+                            //row.Add("ASSET NO", asset != null ? asset.AssetNo : "");
+                            //row.Add("EQUIPMENT DESCRIPTION", asset != null && asset.Description != null ? asset.Description : "");
+                            row.Add("NOUN", code.Noun);
+                            row.Add("MODIFIER", code.Modifier);
+                            //row.Add("PDESC", charc.PDesc != null ? charc.PDesc : "");
+                            //row.Add("ATTRIBUTE ID", charc.Abbrivation != null ? charc.Abbrivation : "");
+                            row.Add("ATTRIBUTE NAME", cha.Characteristic);
+                            row.Add("ATTRIBUTE ID", getAttributeId(cha.Characteristic));
+                            row.Add("ATTRIBUTE VALUE", cha.Value);
+                            attRows.Add(row);
+                        }
+                    }
+                    else
+                    {
+                        row = new Dictionary<string, object>();
+                        row.Add("UNIQUE ID", code.UniqueId);
+                        //row.Add("ASSET NO", asset != null ? asset.AssetNo : "");
+                        //row.Add("EQUIPMENT DESCRIPTION", asset != null && asset.Description != null ? asset.Description : "");
+                        row.Add("NOUN", code.Noun);
+                        row.Add("MODIFIER", code.Modifier);
+                        //row.Add("PDESC", "");
+                        //row.Add("ATTRIBUTE ID", "");
+                        row.Add("ATTRIBUTE NAME", "");
+                        row.Add("ATTRIBUTE ID", "");
+                        row.Add("ATTRIBUTE VALUE", "");
+                        attRows.Add(row);
+                    }
+                    chCnt++;
+                }
+            }
+
+
+            return attRows;
+        }
+
+        public List<Dictionary<string, object>> getallattrdata(string[] code_split)
+        {
+
+            var lockObject = new object();
+
+            var attrList = new List<Prosol_AssetAttributes>();
+            var Qry = Query.In("UniqueId", new BsonArray(code_split));
+            attrList = _AssetattriRepository.FindAll(Qry).ToList();
+
+            List<Dictionary<string, object>> attRows = new List<Dictionary<string, object>>();
+            //Dictionary<string, object> row;
+
+            if (attrList != null)
+            {
+                System.Threading.Tasks.Parallel.ForEach(attrList, mrg =>
+                {
+                    if (mrg != null)
+                    {
+                        var row = new Dictionary<string, object>();
+                        row.Add("Unique Id", mrg.UniqueId);
+                        row.Add("Noun", mrg.Noun ?? "");
+                        row.Add("Modifier", mrg.Modifier ?? "");
+
+                        var characteristicsCount = mrg.Characterisitics != null ? mrg.Characterisitics.Count : 0;
+
+                        for (int i = 1; i <= 30; i++)
+                        {
+                            if (i <= characteristicsCount)
+                            {
+                                var attr = mrg.Characterisitics[i - 1];
+                                row.Add("ATTRIBUTE NAME " + i, attr.Characteristic ?? "");
+                                row.Add("ATTRIBUTE ID " + i, getAttributeId(attr.Characteristic) ?? "");
+                                row.Add("ATTRIBUTE VALUE " + i, attr.Value ?? "");
+                            }
+                            else
+                            {
+                                row.Add("ATTRIBUTE NAME " + i, "");
+                                row.Add("ATTRIBUTE ID " + i, "");
+                                row.Add("ATTRIBUTE VALUE " + i, "");
+                            }
+                        }
+
+                        lock (lockObject)
+                        {
+                            attRows.Add(row);
+                        }
+                    }
+                });
+
+            }
+
+            return attRows;
         }
 
         ////Ex Attributes
@@ -9402,7 +9710,7 @@ namespace Prosol.Core
                     if (mdl2 != null)
                     {
 
-                        if (mdl2.PVstatus == "Completed" || (mdl2.AssetImages != null && mdl2.AssetImages.AssetImgs != null))
+                        if (mdl2.PVuser == null || ( mdl2.PVstatus == "Completed" || (mdl2.AssetImages != null && mdl2.AssetImages.AssetImgs != null)))
                         {
                             mdl2.ItemStatus = 2;
                             var usrQry = Query.EQ("UserName", drw1[1].ToString());
@@ -9870,6 +10178,9 @@ namespace Prosol.Core
                 //    data = _assetRepository.FindOne(query);
                 //    datalist.Add(data);
                 //}
+             //code_split = new string[] { "ADNEW020276", "ADNEW020277", "ADNEW020278", "ADNEW020279", "ADNEW020280", "ADNEW020281", "ADNEW020282", "ADNEW020283", "ADNEW020284", "ADNEW020285", "ADNEW020286", "ADNEW020287", "ADNEW020288", "ADNEW020289", "ADNEW020290", "ADNEW020291", "ADNEW020292", "ADNEW020293", "ADNEW020294", "ADNEW020295", "ADNEW020296", "ADNEW020297", "ADNEW020298", "ADNEW020299", "ADNEW020300", "ADNEW020301", "ADNEW020302", "ADNEW020303", "ADNEW020304", "ADNEW020305", "ADNEW020306", "ADNEW020307", "ADNEW020308", "ADNEW020309", "ADNEW020310", "ADNEW020311", "ADNEW020312", "ADNEW020313", "ADNEW020314", "ADNEW020315", "ADNEW020406", "ADNEW020407", "ADNEW020408", "ADNEW020409", "ADNEW020410", "ADNEW020411", "ADNEW020412", "ADNEW020413", "ADNEW020414", "ADNEW020415", "ADNEW020458", "ADNEW020459", "ADNEW020461", "ADNEW020472", "ADNEW020473", "ADNEW020474", "ADNEW020475", "ADNEW020581", "ADNEW020582", "ADNEW020585", "ADNEW020586", "ADNEW020587", "ADNEW020588", "ADNEW020589", "ADNEW020590", "ADNEW020591", "ADNEW020592", "ADNEW020593", "ADNEW020594", "ADNEW020600", "ADNEW020601", "ADNEW020604", "ADNEW020605", "ADNEW020646", "ADNEW020647", "ADNEW020649", "ADNEW020680", "ADNEW020681", "ADNEW020682", "ADNEW020683", "ADNEW020684", "ADNEW020685", "ADNEW020686", "ADNEW020687", "ADNEW020688", "ADNEW020689", "ADNEW020690", "ADNEW020691", "ADNEW020692", "ADNEW020693", "ADNEW020694", "ADNEW020695", "ADNEW020696", "ADNEW020697", "ADNEW020698", "ADNEW020699", "ADNEW020700", "ADNEW020701", "ADNEW020769", "ADNEW020770", "ADNEW020771", "ADNEW020830", "ADNEW020831", "ADNEW020832", "ADNEW020852", "ADNEW020853", "ADNEW020854", "ADNEW020855", "ADNEW020856", "ADNEW020857", "ADNEW020860", "ADNEW020861", "ADNEW020862", "ADNEW020863", "ADNEW020866", "ADNEW020867", "ADNEW020868", "ADNEW020869", "ADNEW020870", "ADNEW020871", "ADNEW020923", "ADNEW020924", "ADNEW020925", "ADNEW020926", "ADNEW020927", "ADNEW020928", "ADNEW020929", "ADNEW020930", "ADNEW020931", "ADNEW020932", "ADNEW020934", "ADNEW020939", "ADNEW020959", "ADNEW020962", "ADNEW020964", "ADNEW020967", "ADNEW020969", "ADNEW020972", "ADNEW020975", "ADNEW020985", "ADNEW021010", "ADNEW021048", "ADNEW021054", "ADNEW021061", "ADNEW021071", "ADNEW021253", "ADNEW021260", "ADNEW021284", "ADNEW021288", "ADNEW021338", "ADNEW021339", "ADNEW021340", "ADNEW021341", "ADNEW021342", "ADNEW021343", "ADNEW021344", "ADNEW021345", "ADNEW021352", "ADNEW021356", "ADNEW021358", "ADNEW021387", "ADNEW021388", "ADNEW021389", "ADNEW021390", "ADNEW021391", "ADNEW021392", "ADNEW021393", "ADNEW021394", "ADNEW021395", "ADNEW021623", "ADNEW021687", "ADNEW021688", "ADNEW021689", "ADNEW021693", "ADNEW021694", "ADNEW021695", "ADNEW021696", "ADNEW021697", "ADNEW021956", "ADNEW021962", "ADNEW022137", "ADNEW022142", "ADNEW022229", "ADNEW022230", "ADNEW022231", "ADNEW022232", "ADNEW022233", "ADNEW022234", "ADNEW022235", "ADNEW022236", "ADNEW022237", "ADNEW022238", "ADNEW022239", "ADNEW022240", "ADNEW022241", "ADNEW022242", "ADNEW022243", "ADNEW022244", "ADNEW022245", "ADNEW022246", "ADNEW022247", "ADNEW022248", "ADNEW022249", "ADNEW022335", "ADNEW022347", "ADNEW022373", "ADNEW022374", "ADNEW022375", "ADNEW022376", "ADNEW022377", "ADNEW022378", "ADNEW022379", "ADNEW022380", "ADNEW022381", "ADNEW022382", "ADNEW022383", "ADNEW022385", "ADNEW022386", "ADNEW022387", "ADNEW022388", "ADNEW022389", "ADNEW022390", "ADNEW022391", "ADNEW022392", "ADNEW022393", "ADNEW022394", "ADNEW022395", "ADNEW022396", "ADNEW022398", "ADNEW022399", "ADNEW022400", "ADNEW022401", "ADNEW022402", "ADNEW022403", "ADNEW022404", "ADNEW022495", "ADNEW022505", "ADNEW022655", "ADNEW022673", "ADNEW022675", "ADNEW022683", "ADNEW022685", "ADNEW022686", "ADNEW022688", "ADNEW022690", "ADNEW022692", "ADNEW022698", "ADNEW022701", "ADNEW022703", "ADNEW022704", "ADNEW022705", "ADNEW022706", "ADNEW022707", "ADNEW022708", "ADNEW022709", "ADNEW022710", "ADNEW022711", "ADNEW022712", "ADNEW022713", "ADNEW022714", "ADNEW022717", "ADNEW022718", "ADNEW022719", "ADNEW022720", "ADNEW022769", "ADNEW022876", "ADNEW022916", "ADNEW023168", "ADNEW023190", "ADNEW023278", "ADNEW023333", "ADNEW023344", "ADNEW023401", "ADNEW023409", "ADNEW023417", "ADNEW023533", "ADNEW023549", "ADNEW023708", "ADNEW023763", "ADNEW023784", "ADNEW023785", "ADNEW023786", "ADNEW023895", "ADNEW024101", "ADNEW024102", "ADNEW024103", "ADNEW024164", "ADNEW024173", "ADNEW024292", "ADNEW024312", "ADNEW024313", "ADNEW024320", "ADNEW024321", "ADNEW024457", "ADNEW024458", "ADNEW024489", "ADNEW024490", "ADNEW024491", "ADNEW024492", "ADNEW024493", "ADNEW024494", "ADNEW024495", "ADNEW024496", "ADNEW024510", "ADNEW024511", "ADNEW024512", "ADNEW024513", "ADNEW024514", "ADNEW024515", "ADNEW024516", "ADNEW024517", "ADNEW024636", "ADNEW025322", "ADNEW027342", "ADNEW027346", "ADNEW027560", "ADNEW027569", "ADNEW027570", "ADNEW027841", "ADNEW027842", "ADNEW028046", "ADNEW028218", "ADNEW028272", "ADNEW028357", "ADNEW028474", "ADNEW028476", "ADNEW028552", "ADNEW028553", "ADNEW028554", "ADNEW028557", "ADNEW028726", "ADNEW028733", "ADNEW028785", "ADNEW028786", "ADNEW028797", "ADNEW028824", "ADNEW028846", "ADNEW028853", "ADNEW028926", "ADNEW028949", "ADNEW028952", "ADNEW028990", "ADNEW029005", "ADNEW029040", "ADNEW029041", "ADNEW029092", "ADNEW029105", "ADNEW029106", "ADNEW029128", "ADNEW029163", "ADNEW029167", "ADNEW029169", "ADNEW029189", "ADNEW029209", "ADNEW029297", "ADNEW029298", "ADNEW029336", "ADNEW029412", "ADNEW029455", "ADNEW029461", "ADNEW029473", "ADNEW029474", "ADNEW029475", "ADNEW029476", "ADNEW029477", "ADNEW029478", "ADNEW029479", "ADNEW029480", "ADNEW029481", "ADNEW029482", "ADNEW029483", "ADNEW029484", "ADNEW029548", "ADNEW029596", "ADNEW029597", "ADNEW029645", "ADNEW029794", "ADNEW029927", "ADNEW029928", "ADNEW029930", "ADNEW029932", "ADNEW029936", "ADNEW029938", "ADNEW029953", "ADNEW029955", "ADNEW029956", "ADNEW029957", "ADNEW029958", "ADNEW029959", "ADNEW029960", "ADNEW029961", "ADNEW029962", "ADNEW029963", "ADNEW029964", "ADNEW029965", "ADNEW029976", "ADNEW029977", "ADNEW029981", "ADNEW029982", "ADNEW029983", "ADNEW029984", "ADNEW029991", "ADNEW029992", "ADNEW030005", "ADNEW030006", "ADNEW030007", "ADNEW030008", "ADNEW030010", "ADNEW030012", "ADNEW030031", "ADNEW030037", "ADNEW030165", "ADNEW030196", "ADNEW030223", "ADNEW030234", "ADNEW030245", "ADNEW030284", "ADNEW030913", "ADNEW031160", "ADNEW031243", "ADNEW031244", "ADNEW031245", "ADNEW031246", "ADNEW031247", "ADNEW031248", "ADNEW031249", "ADNEW031250", "ADNEW031251", "ADNEW031266", "ADNEW031267", "ADNEW031268", "ADNEW031269", "ADNEW031270", "ADNEW031271", "ADNEW031272", "ADNEW031293", "ADNEW031294", "ADNEW031295", "ADNEW031296", "ADNEW031297", "ADNEW031298", "ADNEW031299", "ADNEW031453", "ADNEW031458", "ADNEW031681", "ADNEW031693", "ADNEW031706", "ADNEW031707", "ADNEW031753", "ADNEW031754", "ADNEW031755", "ADNEW031762", "ADNEW031899", "ADNEW031905", "ADNEW031978", "ADNEW031979", "ADNEW031981", "ADNEW032005", "ADNEW032049", "ADNEW032050", "ADNEW032077", "ADNEW032079", "ADNEW032216", "ADNEW032221", "ADNEW032229", "ADNEW032254", "ADNEW032256", "ADNEW032286", "ADNEW032311", "ADNEW032385", "ADNEW032393", "ADNEW032559", "ADNEW032560", "ADNEW032620", "ADNEW032625", "ADNEW032648", "ADNEW032649", "ADNEW032689", "ADNEW032690", "ADNEW032739", "ADNEW032752", "ADNEW032753", "ADNEW032754", "ADNEW032755", "ADNEW032756", "ADNEW032757", "ADNEW032758", "ADNEW032765", "ADNEW032766", "ADNEW032849", "ADNEW034183", "ADNEW034202", "ADNEW034203", "ADNEW034205", "ADNEW034206", "ADNEW034247", "ADNEW034250", "ADNEW034251", "ADNEW034272", "ADNEW034273", "ADNEW034399", "ADNEW034400", "ADNEW034405", "ADNEW034477", "ADNEW034478", "ADNEW034560", "ADNEW034564", "ADNEW034587", "ADNEW034588", "ADNEW034630", "ADNEW034631", "ADNEW034632", "ADNEW034639", "ADNEW034643", "ADNEW034792", "ADNEW034798", "ADNEW034802", "ADNEW034836", "ADNEW034875", "ADNEW034883", "ADNEW034891", "ADNEW034898", "ADNEW034899", "ADNEW034900", "ADNEW034901", "ADNEW034902", "ADNEW034903", "ADNEW034904", "ADNEW034905", "ADNEW034906", "ADNEW034907", "ADNEW034908", "ADNEW034909", "ADNEW034918", "ADNEW034919", "ADNEW034920", "ADNEW034921", "ADNEW034922", "ADNEW034923", "ADNEW034924", "ADNEW034925", "ADNEW034926", "ADNEW034927", "ADNEW034928", "ADNEW034929", "ADNEW034930", "ADNEW034931", "ADNEW034932", "ADNEW034933", "ADNEW034934", "ADNEW034935", "ADNEW034936", "ADNEW034937", "ADNEW034938", "ADNEW034939", "ADNEW034940", "ADNEW034941", "ADNEW035104", "ADNEW035105", "ADNEW035106", "ADNEW035107", "ADNEW035108", "ADNEW035109", "ADNEW035549", "ADNEW035587", "ADNEW035730", "ADNEW035744", "ADNEW035935", "ADNEW037439", "ADNEW037635", "ADNEW037649", "ADNEW037819", "ADNEW037939", "ADNEW037948", "ADNEW037951", "ADNEW037952", "ADNEW037953", "ADNEW037954", "ADNEW037955", "ADNEW037956", "ADNEW037957", "ADNEW037958", "ADNEW037959", "ADNEW037962", "ADNEW038191", "ADNEW038318", "ADNEW038335", "ADNEW038336", "ADNEW038337", "ADNEW038338", "ADNEW038339", "ADNEW038340", "ADNEW038357", "ADNEW038378", "ADNEW038380", "ADNEW038381", "ADNEW038410", "ADNEW038411", "ADNEW038420", "ADNEW038421", "ADNEW038422", "ADNEW038423", "ADNEW038424", "ADNEW038425", "ADNEW038426", "ADNEW038427", "ADNEW038428", "ADNEW038429", "ADNEW038450", "ADNEW038451", "ADNEW038545", "ADNEW038546", "ADNEW038553", "ADNEW038554", "ADNEW039211", "ADNEW039234", "ADNEW039300", "ADNEW039301", "ADNEW039339", "ADNEW039510", "ADNEW039515", "ADNEW039551", "ADNEW039552", "ADNEW039575", "ADNEW039577", "ADNEW039610", "ADNEW039612", "ADNEW039613", "ADNEW039614", "ADNEW039661", "ADNEW039716", "ADNEW039736", "ADNEW039783", "ADNEW039831", "ADNEW039832", "ADNEW039833", "ADNEW039834", "ADNEW039851", "ADNEW039852", "ADNEW039932", "ADNEW039953", "ADNEW039958", "ADNEW039959", "ADNEW039963", "ADNEW040027", "ADNEW040062", "ADNEW040063", "ADNEW040064", "ADNEW040065", "ADNEW040066", "ADNEW040067", "ADNEW040068", "ADNEW040069", "ADNEW040070", "ADNEW040071", "ADNEW040072", "ADNEW040073", "ADNEW040074", "ADNEW040075", "ADNEW040138", "ADNEW040205", "ADNEW040206", "ADNEW040207", "ADNEW040208", "ADNEW040317", "ADNEW040318", "ADNEW040406", "ADNEW040605", "ADNEW040706", "ADNEW040710", "ADNEW040827", "ADNEW041116", "ADNEW041200", "ADNEW041295", "ADNEW041522", "ADNEW041550", "ADNEW041572", "ADNEW041638", "ADNEW041646", "ADNEW041652", "ADNEW041653", "ADNEW041765", "ADNEW041773", "ADNEW041776", "ADNEW041791", "ADNEW041827", "ADNEW041894", "ADNEW042018", "ADNEW042306", "ADNEW042307", "ADNEW042355", "ADNEW042358", "ADNEW042359", "ADNEW042360", "ADNEW042377", "ADNEW042419", "ADNEW042420", "ADNEW042421", "ADNEW042422", "ADNEW042423", "ADE112873", "ADE112874", "ADE112875", "ADE112876", "ADE112877", "ADE112878", "ADE112879", "ADE112880", "ADE112881", "ADE112882", "ADE112883", "ADE112884", "ADE112885", "ADE112886", "ADE112887", "ADE112888", "ADE112889", "ADE112890", "ADE112891", "ADE112892", "ADE112893", "ADE112894", "ADE112895", "ADE112896", "ADE112897", "ADE112898", "ADE112899", "ADE112900", "ADE112901", "ADE112902", "ADE112903", "ADE112904", "ADE112905", "ADE112906", "ADE112907", "ADE112908", "ADE112909", "ADE112910", "ADE112911", "ADE112912", "ADE112913", "ADE112914", "ADE112915", "ADE112916", "ADE112917", "ADE112918", "ADE112919", "ADE112920", "ADE112921", "ADE112922", "ADE112923", "ADE112924", "ADE112925", "ADE112926", "ADE112927", "ADE112928", "ADE112929", "ADE112930", "ADE112931", "ADE112932", "ADE112933", "ADE112934", "ADE112935", "ADE112936", "ADE112937", "ADE112938", "ADE112956", "ADE113663", "ADE113830", "ADE113832", "ADE113833", "ADE114049", "ADE114077", "ADE114080", "ADE114123", "ADE114150", "ADE114360", "ADE114457", "ADE114510", "ADE114511", "ADE114516", "ADE114517", "ADE114519", "ADE114520", "ADE114523", "ADE114524", "ADE114525", "ADE114808", "ADE114809", "ADE115139", "ADE115140", "ADE115261", "ADE115262", "ADE115263", "ADE115264", "ADE115265", "ADE115273", "ADE115274", "ADE115275", "ADE116086", "ADNEW042424", "ADNEW042425", "ADNEW042426", "ADNEW042427", "ADNEW042428", "ADNEW042429", "ADNEW042430", "ADNEW042434", "ADNEW042452", "ADNEW042592", "ADNEW042592", "ADNEW042595", "ADNEW042748", "ADNEW044640", "ADNEW046041", "ADNEW046042", "ADNEW046045", "ADNEW046046", "ADNEW046072", "ADNEW046157", "ADNEW046734", "ADNEW047174", "ADNEW047262", "ADNEW047274", "ADNEW047275", "ADNEW047276", "ADNEW047282", "ADNEW047283", "ADNEW047284", "ADNEW047285", "ADNEW047294", "ADNEW047320", "ADNEW047321", "ADNEW047324", "ADNEW047337", "ADNEW047380", "ADNEW047413", "ADNEW047418", "ADNEW047425", "ADNEW047436", "ADNEW047437", "ADNEW047439", "ADNEW047440", "ADNEW047465", "ADNEW047560", "ADNEW047561", "ADNEW047608", "ADNEW047619", "ADNEW050031", "ADNEW050109", "ADNEW050584", "ADNEW050586", "ADNEW050589", "ADNEW050655", "ADNEW050660", "ADNEW050839", "ADNEW050932", "ADNEW050952", "ADNEW050974", "ADNEW050975", "ADNEW050976", "ADNEW050977", "ADNEW050978", "ADNEW050979", "ADNEW050980", "ADNEW050981", "ADNEW050983", "ADNEW050984", "ADNEW050985", "ADNEW050986", "ADNEW050987", "ADNEW050990", "ADNEW050991", "ADNEW050992", "ADNEW050993", "ADNEW050994", "ADNEW050995", "ADNEW050996", "ADNEW050997", "ADNEW050998", "ADNEW050999", "ADNEW051000", "ADNEW051001", "ADNEW051002", "ADNEW051003", "ADNEW051004", "ADNEW051005", "ADNEW051006", "ADNEW051007", "ADNEW051031", "ADNEW051034", "ADNEW051049", "ADNEW051053", "ADNEW051055", "ADNEW051059", "ADNEW051060", "ADNEW051061", "ADNEW051062", "ADNEW051063", "ADNEW051064", "ADNEW051065", "ADNEW051066", "ADNEW051067", "ADNEW051068", "ADNEW051099", "ADNEW051100", "ADNEW051101", "ADNEW051102", "ADNEW051172", "ADNEW051174", "ADNEW051180", "ADNEW051184", "ADNEW051186", "ADNEW051362", "ADNEW051387", "ADNEW051388", "ADNEWDT0853", "ADNEWDT0854", "ADNEWDT0856", "ADNEWDT0858", "ADNEWDT0859", "ADNEWDT0861", "ADNEWDT0862", "ADNEWDT0863", "ADNEWDT1506", "ADNEWDT1532", "ADNEWDT1672", "KPMI0285", "KPMI0286", "KPMI0287", "KPMI0288", "KPMI0289", "KPMI0290", "KPMI0291", "KPMI0292", "KPMI0293", "KPMI0294", "KPMI0295", "KPMI0296", "KPMI0297", "KPMI0298", "KPMI0299", "KPMI0300", "KPMI0301", "KPMI0302", "KPMI0303", "KPMI0304", "KPMI0305", "KPMI0306", "KPMI0307", "KPMI0308", "KPMI0309", "KPMI0310", "KPMI0311", "KPMI0312", "KPMI0313", "KPMI0314", "KPMI0315", "KPMI0316", "KPMI0317", "KPMI0318", "KPMI0319", "KPMI0320", "KPMI0321", "KPMI0322", "KPMI0323", "KPMI0324", "KPMI0325", "KPMI0326", "KPMI0327", "KPMI0328", "KPMI0329", "KPMI0330", "KPMI0331", "KPMI0332", "KPMI0333", "KPMI0334", "KPMI0335", "KPMI0336", "KPMI0566", "KPMI0567", "KPMI0568", "KPMI0569", "KPMI0570", "KPMI0571", "KPMI0572", "KPMI0573", "KPMI0574", "KPMI0575", "KPMI0576", "KPMI0577", "KPMI0578", "KPMI0579", "KPMI0580", "KPMI0581", "KPMI0582", "KPMI0583", "KPMI0584", "KPMI0585", "KPMI0586", "KPMI0587", "KPMI0588", "KPMI0589", "KPMI0590", "KPMI0591", "KPMI0592", "KPMI0593", "KPMI0594", "KPMI0595", "KPMI0596", "KPMI0597", "KPMI0598", "KPMI0599", "KPMI0600", "KPMI0601", "KPMI0602", "KPMI0603", "KPMI0604", "KPMI0605", "KPMI0606", "KPMI0607", "KPMI0608", "KPMI0609", "KPMI0610", "KPMI0611", "KPMI0612", "KPMI0613", "KPMI0614", "KPMI0615", "KPMI0616", "KPMI0617", "KPMI0618", "KPMI0619", "KPMI0620", "KPMI0621", "KPMI0622", "KPMI0623", "KPMI0624", "KPMI0625", "KPMI0626", "KPMI0627", "KPMI0628", "KPMI0629", "KPMI0630", "KPMI0631", "KPMI0632", "KPMI0633", "KPMI0634", "KPMI0635", "KPMI0636", "KPMI0637", "KPMI0638", "KPMI0639", "KPMI0640", "KPMI0641", "KPMI0642", "KPMI0643", "KPMI0644", "KPMI0645", "KPMI0646", "KPMI0647", "KPMI0648", "KPMI0649", "KPMI0650", "KPMI0651", "KPMI0652", "KPMI0653", "KPMI0654", "KPMI0655", "KPMI0656", "KPMI0657", "KPMI0658", "KPMI0659", "KPMI0660", "KPMI0661", "KPMI0662", "KPMI0663", "KPMI0664", "KPMI0665", "KPMI0666", "KPMI0667", "KPMI0668", "KPMI0669", "KPMI0670", "KPMI0861", "KPMI0862", "KPMI0863", "KPMI0864", "KPMI0865", "KPMI0866", "KPMI0867", "KPMI0868", "KPMI0869", "KPMI0870", "KPMI0871", "KPMI0872", "KPMI0873", "KPMI0874", "KPMI0875", "KPMI0876", "KPMI0877", "KPMI0878", "KPMI0879", "KPMI0880", "KPMI0881", "KPMI0882", "KPMI0883", "KPMI0884", "KPMI0885", "KPMI0886", "KPMI0887", "KPMI0888", "KPMI0889", "KPMI0890", "KPMI0891", "KPMI0892", "KPMI0893", "KPMI0894", "KPMI0895", "KPMI0896", "KPMI0897", "KPMI0898", "KPMI0899", "KPMI0900", "KPMI0901", "KPMI0902", "KPMI0903", "KPMI0904", "KPMI0905", "KPMI0906", "KPMI0907", "KPMI0908", "KPMI0909", "KPMI0910", "KPMI0911", "KPMI0912", "KPMI0913", "KPMI0914", "KPMI0915", "KPMI0916", "KPMI0917", "KPMI0918", "KPMI0919", "KPMI0920", "KPMI0921", "KPMI0922", "KPMI0923", "KPMI0924", "KPMI0925", "KPMI0926", "KPMI0927", "KPMI0928", "KPMI0929", "KPMI0930", "KPMI0931", "KPMI0932", "KPMI0933", "KPMI0934", "KPMI0935", "KPMI0936", "KPMI0937", "KPMI0938", "KPMI0939", "KPMI0940", "KPMI0941", "KPMI0942", "KPMI0943", "KPMI0944", "KPMI0945", "KPMI0946", "KPMI0947", "KPMI0948", "KPMI0949", "KPMI0950", "KPMI0951", "KPMI0952", "KPMI0953", "KPMI0954", "KPMI0955", "KPMI0956", "KPMI0957", "KPMI0958", "KPMI0959", "KPMI0960", "KPMI0961", "KPMI0962", "KPMI0963", "KPMI0964", "KPMI0965", "KPMI0966", "KPMI0967", "KPMI0968", "KPMI0969", "KPMI0970", "KPMI0971", "KPMI0972", "KPMI0973", "KPMI0974", "KPMI0975", "KPMI0976", "KPMI0977", "KPMI0978", "KPMI0979", "KPMI0980", "KPMI0981", "KPMI0982", "KPMI0983", "KPMI0984", "KPMI0985", "KPMI0986", "KPMI0987", "KPMI0988", "KPMI0989", "KPMI0990", "KPMI0991", "KPMI0992", "KPMI0993", "KPMI0994", "KPMI0995", "KPMI0996", "KPMI0997", "KPMI0998", "KPMI0999", "KPMI1000", "KPMI1001", "KPMI1002", "KPMI1003", "KPMI1004", "KPMI1005", "KPMI1006", "KPMI1007", "KPMI1008", "KPMI1009", "KPMI1010", "KPMI1011", "KPMI1012", "KPMI1013", "KPMI1014", "KPMI1015", "KPMI1016", "KPMI1017", "KPMI1018", "KPMI1019", "KPMI1020", "KPMI1021", "KPMI1022", "KPMI1023", "KPMI1024", "KPMI1025", "KPMI1026", "KPMI1027", "KPMI1028", "KPMI1029", "KPMI1030", "KPMI1031", "KPMI1032", "KPMI1033", "KPMI1034", "KPMI1035", "KPMI1036", "KPMI1037", "KPMI1038", "KPMI1039", "KPMI1040", "KPMI1041", "KPMI1042", "KPMI1043", "KPMI1044", "KPMI1045", "KPMI1046", "KPMI1047", "KPMI1048", "KPMI1049", "KPMI1050", "KPMI1051", "KPMI1052", "KPMI1053", "KPMI1054", "KPMI1055", "KPMI1056", "KPMI1057", "KPMI1058", "KPMI1059", "KPMI1060", "KPMI1061", "KPMI1062", "KPMI1063", "KPMI1064", "KPMI1065", "KPMI1066", "KPMI1067", "KPMI1068", "KPMI1069", "KPMI1070", "KPMI1071", "KPMI1607", "KPMI1608", "KPMI1609", "KPMI1610", "KPMI1611", "KPMI1612", "KPMI1613", "KPMI1614", "KPMI1615", "KPMI1616", "KPMI1617", "KPMI1618", "KPMI1619", "KPMI1620", "KPMI1621", "KPMI1622", "KPMI1623", "KPMI1624", "KPMI1625", "KPMI1626", "KPMI1627", "KPMI1628", "KPMI1629", "KPMI1630", "KPMI1631", "KPMI1632", "KPMI1633", "KPMI1634", "KPMI1635", "KPMI1636", "KPMI1637", "KPMI1638", "KPMI1639", "KPMI1640", "KPMI1641", "KPMI1642", "KPMI1643", "KPMI1644", "KPMI1645", "KPMI1646", "KPMI1647", "KPMI1648", "KPMI1649", "KPMI1650", "KPMI1651", "KPMI1652", "KPMI1653", "KPMI1654", "KPMI1655", "KPMI1656", "KPMI1657", "KPMI1658", "KPMI1659", "KPMI1660", "KPMI1661", "KPMI1662", "KPMI1663", "KPMI1664", "KPMI1665", "KPMI1666", "KPMI1667", "KPMI1668", "KPMI1669", "KPMI1670", "KPMI1671", "KPMI1672", "KPMI1673", "KPMI1674", "KPMI1675", "KPMI1676", "KPMI1677", "KPMI1678", "KPMI1679", "KPMI1680", "KPMI1681", "KPMI1682", "KPMI1683", "KPMI1684", "KPMI1685", "KPMI1686", "KPMI1687", "KPMI1688", "KPMI1689", "KPMI1690", "KPMI1691", "KPMI1692", "KPMI1693", "KPMI1694", "KPMI1695", "KPMI1696", "KPMI1697", "KPMI1698", "KPMI1699", "KPMI1700", "KPMI1701", "KPMI1702", "KPMI1703", "KPMI1704", "KPMI1705", "KPMI1706", "KPMI1707", "KPMI1708", "KPMI1709", "KPMI1710", "KPMI1711", "KPMI1712", "KPMI1713", "KPMI1714", "KPMI1715", "KPMI1716", "KPMI1717", "KPMI1718", "KPMI1719", "KPMI1720", "KPMI1721", "KPMI1722", "KPMI1723", "KPMI1724", "KPMI1725", "KPMI1726", "KPMI1727", "KPMI1728", "KPMI1729", "KPMI1730", "KPMI1731", "KPMI1732", "KPMI1733", "KPMI1734", "KPMI1735", "KPMI1736", "KPMI1737", "KPMI1738", "KPMI1739", "KPMI1740", "KPMI1741", "KPMI1742", "KPMI1743", "KPMI1744", "KPMI1745", "KPMI1746", "KPMI1747", "KPMI1748", "KPMI1749", "KPMI1750", "KPMI1751", "KPMI1752", "KPMI1753", "KPMI1754", "KPMI1755", "KPMI1756", "KPMI1757", "KPMI1758", "KPMI1759", "KPMI1760", "KPMI1761", "KPMI1762", "KPMI1763", "KPMI1764", "KPMI1765", "KPMI1766", "KPMI1864", "KPMI1865", "KPMI1866", "KPMI1867", "KPMI1868", "KPMI1869", "KPMI1870", "KPMI1871", "KPMI1872", "KPMI1873", "KPMI1874", "KPMI1875", "KPMI1876", "KPMI1877", "KPMI1878", "KPMI1879", "KPMI1880", "KPMI1901", "KPMI1902", "KPMI1903", "KPMI1904", "KPMI1905", "KPMI1906", "KPMI1907", "KPMI1908", "KPMI1909", "KPMI1910", "KPMI1911", "KPMI1930", "KPMI1931", "KPMI1932", "KPMI1933", "KPMI1934", "KPMI1935", "KPMI1936", "KPMI1937", "KPMI1938", "KPMI1939", "KPMI1940", "KPMI1941", "KPMI1942", "KPMI1943", "KPMI1944", "KPMI1945", "KPMI1946", "KPMI1966", "KPMI1967", "KPMI1968", "KPMI1969", "KPMI1970", "KPMI1971", "KPMI1972", "KPMI1973", "KPMI1974", "KPMI1975", "KPMI1976", "KPMI1985", "KPMI1986", "KPMI1993", "KPMI1995", "KPMI1996", "KPMI1999", "KPMI2031", "KPMI2036", "KPMI2037", "KPMI2041", "KPMI2055", "KPMI2062", "KPMI2067", "KPMI2074", "KPMI2530", "KPMI2531", "KPMI2532", "KPMI2533", "KPMI2534", "KPMI2535", "KPMI2536", "KPMI2538", "KPMI2539", "KPMI2540", "KPMI2541", "KPMI2542", "KPMI2543", "ADE116087", "ADE116088", "ADE116521", "ADE116522", "ADE116523", "ADE117182", "ADE117184", "ADE117185", "ADE117186", "ADE117190", "ADE117192", "ADE117193", "ADE117195", "ADE117197", "ADE117198", "ADE117199", "ADE117200", "ADE117201", "ADE117202", "ADE117203", "ADE117204", "ADE117205", "ADE117206", "ADE117207", "ADE117213", "ADE117214", "ADE117215", "ADE117216", "ADE117514", "ADE117730", "ADE117731", "ADE117732", "ADE117733", "ADE117734", "ADE117735", "ADE117736", "ADE117737", "ADE117738", "ADE117742", "ADE117743", "ADE117744", "ADE119008", "ADE119193", "ADE119852", "ADE119853", "ADE119854", "ADE120597", "ADE120675", "ADE120709", "ADE121017", "ADE121111", "ADE121225", "ADE121360", "ADE121365", "ADE121522", "ADE121552", "ADE121562", "ADE121565", "ADE121636", "ADE121637", "ADE121776", "ADE121777", "ADE121779", "ADE121786", "ADE121787", "ADE121788", "ADE121893", "ADE121894", "ADE121897", "ADE121957", "ADE121958", "ADE121961", "ADE121992", "ADE122064", "ADE122065", "ADE122068", "ADE122150", "ADE122151", "ADE122152", "ADE122419", "ADE122436", "ADE122441", "ADE122448", "ADE122486", "ADE122489", "ADE122527", "ADE122528", "ADE122529", "ADE122562", "ADE122563", "ADE122566", "ADE122639", "ADE122707", "ADE122756", "ADE122837", "ADE122838", "ADE122839", "ADE122871", "ADE122872", "ADE122890", "ADE122891", "ADE122962", "ADE123053", "ADE123222", "ADE123290", "ADE123351", "ADE123352", "ADE123353", "ADE123354", "ADE123355", "ADE123589", "ADE123590", "ADE123729", "ADE124133", "ADE124134", "ADE124135", "ADE124136", "ADE124150", "ADE124163", "ADE124164", "ADE124337", "ADE124362", "ADE124363", "ADE124365", "ADE124366", "ADE124370", "ADE124371", "ADE124372", "ADE124373", "ADE124399", "ADE124414", "ADE124415", "ADE124416", "ADE124459", "ADE124470", "ADE124471", "ADE124490", "ADE124491", "ADE124492", "ADE124505", "ADE124506", "ADE124507", "ADE124508", "ADE124509", "ADE124510", "ADE124511", "ADE124512", "ADE124599", "ADE124600", "ADE124601", "ADE124602", "ADE124606", "ADE124607", "ADE124608", "ADE124610", "ADE124611", "ADE124612", "ADE124613", "ADE124614", "ADE124615", "ADE124619", "ADE124620", "ADE124621", "ADE124622", "ADE124630", "ADE124852", "ADE124899", "ADE125003", "ADE125004", "ADE125022", "ADE125023", "ADE125024", "ADE125025", "ADE125149", "ADE125247", "ADE125248", "ADE125249", "ADE125367", "ADN000103", "ADN000183", "ADN000472", "ADNEW000593", "ADNEW000599", "ADNEW000711", "ADNEW000716", "ADNEW000723", "ADNEW002036", "ADNEW002820", "ADNEW004188", "ADNEW004344", "ADNEW004810", "ADNEW005440", "ADNEW005569", "ADNEW005570", "ADNEW005613", "ADNEW005614", "ADNEW005622", "ADNEW005625", "ADNEW005645", "ADNEW005657", "ADNEW005712", "ADNEW005713", "ADNEW005728", "ADNEW005729", "ADNEW005752", "ADNEW005753", "ADNEW005826", "ADNEW005827", "ADNEW005843", "ADNEW005870", "ADNEW005871", "ADNEW005887", "ADNEW005888", "ADNEW005906", "ADNEW005907", "ADNEW005919", "ADNEW005920", "ADNEW005945", "ADNEW005946", "ADNEW005963", "ADNEW005964", "ADNEW005975", "ADNEW005976", "ADNEW005983", "ADNEW005984", "ADNEW006003", "ADNEW006004", "ADNEW006015", "ADNEW006016", "ADNEW006152", "ADNEW006153", "ADNEW006170", "ADNEW006171", "ADNEW006198", "ADNEW006199", "ADNEW006207", "ADNEW006208", "ADNEW006214", "ADNEW006215", "ADNEW006225", "ADNEW006230", "ADNEW006239", "ADNEW006240", "ADNEW006251", "ADNEW006252", "ADNEW006269", "ADNEW006270", "ADNEW006276", "ADNEW006283", "ADNEW006292", "ADNEW006293", "ADNEW006303", "ADNEW006304", "ADNEW006319", "ADNEW006320", "ADNEW006342", "ADNEW006343", "ADNEW006358", "ADNEW006359", "ADNEW006369", "ADNEW006370", "ADNEW006383", "ADNEW006384", "ADNEW006390", "ADNEW006391", "ADNEW006451", "ADNEW006454", "ADNEW006455", "ADNEW006456", "ADNEW006599", "ADNEW006601", "ADNEW006602", "ADNEW006604", "ADNEW006920", "ADNEW006921", "ADNEW006928", "ADNEW006931", "ADNEW006934", "ADNEW006937", "ADNEW006947", "ADNEW006950", "ADNEW006953", "ADNEW006956", "ADNEW006961", "ADNEW006962", "ADNEW006976", "ADNEW006977", "ADNEW006992", "ADNEW006993", "ADNEW007010", "ADNEW007011", "ADNEW007021", "ADNEW007022", "ADNEW007033", "ADNEW007036", "ADNEW007047", "ADNEW007049", "ADNEW007053", "ADNEW007064", "ADNEW007070", "ADNEW007076", "ADNEW007104", "ADNEW007107", "ADNEW007110", "ADNEW007120", "ADNEW007129", "ADNEW007140", "ADNEW007149", "ADNEW007168", "ADNEW007180", "ADNEW007199", "ADNEW007218", "ADNEW007230", "ADNEW007248", "ADNEW007254", "ADNEW007266", "ADNEW007283", "ADNEW007295", "ADNEW007302", "ADNEW007336", "ADNEW007436", "ADNEW007796", "ADNEW007809", "ADNEW007819", "ADNEW007824", "ADNEW007839", "ADNEW007846", "ADNEW007866", "ADNEW007877", "ADNEW007889", "ADNEW007901", "ADNEW007908", "ADNEW007920", "ADNEW007932", "ADNEW007944", "ADNEW007961", "ADNEW007968", "ADNEW007980", "ADNEW007996", "ADNEW008009", "ADNEW008014", "ADNEW008055", "ADNEW008073", "ADNEW008084", "ADNEW008094", "ADNEW008104", "ADNEW008122", "ADNEW008135", "ADNEW008146", "ADNEW008153", "ADNEW008154", "ADNEW008176", "ADNEW008196", "ADNEW008209", "ADNEW008219", "ADNEW008324", "ADNEW008421", "ADNEW008813", "ADNEW008984", "ADNEW009857", "ADNEW009858", "ADNEW009872", "ADNEW009897", "ADNEW009930", "ADNEW009931", "ADNEW009948", "ADNEW010261", "ADNEW010317", "ADNEW010359", "ADNEW011276", "ADNEW011281", "ADNEW011282", "ADNEW011283", "ADNEW011285", "ADNEW011288", "ADNEW011290", "ADNEW011291", "ADNEW011292", "ADNEW011293", "ADNEW011296", "ADNEW011297", "ADNEW011583", "ADNEW012104", "ADNEW012162", "ADNEW012163", "ADNEW012198", "ADNEW012229", "ADNEW012354", "ADNEW012355", "ADNEW012387", "ADNEW012388", "ADNEW012399", "ADNEW012454", "ADNEW012455", "ADNEW012548", "ADNEW012622", "ADNEW012624", "ADNEW012627", "ADNEW012630", "ADNEW012631", "ADNEW012632", "ADNEW012650", "ADNEW012651", "ADNEW012682", "ADNEW012700", "ADNEW012719", "ADNEW012732", "ADNEW012760", "ADNEW012769", "ADNEW012812", "ADNEW012816", "ADNEW012839", "ADNEW012986", "ADNEW012987", "ADNEW012988", "ADNEW013007", "ADNEW013008", "ADNEW013009", "ADNEW013046", "ADNEW013075", "ADNEW013076", "ADNEW013077", "ADNEW013081", "ADNEW013082", "ADNEW013127", "ADNEW013131", "ADNEW013135", "ADNEW013145", "ADNEW013148", "ADNEW013150", "ADNEW013276", "ADNEW013277", "ADNEW013278", "ADNEW013419", "ADNEW013428", "ADNEW013429", "ADNEW013430", "ADNEW013431", "ADNEW013432", "ADNEW013433", "ADNEW013436", "ADNEW013437", "ADNEW013438", "ADNEW013729", "ADNEW014094", "ADNEW014146", "ADNEW014195", "ADNEW014196", "ADNEW014197", "ADNEW014198", "ADNEW014200", "ADNEW014201", "ADNEW014202", "ADNEW014203", "ADNEW014204", "ADNEW014205", "ADNEW014206", "ADNEW014207", "ADNEW014208", "ADNEW014209", "ADNEW014210", "ADNEW014211", "ADNEW014212", "ADNEW014213", "ADNEW014214", "ADNEW014215", "ADNEW014216", "ADNEW014217", "ADNEW014218", "ADNEW014219", "ADNEW014220", "ADNEW014221", "ADNEW014222", "ADNEW014223", "ADNEW014224", "ADNEW014225", "ADNEW014226", "ADNEW014227", "ADNEW014228", "ADNEW014229", "ADNEW014230", "ADNEW014231", "ADNEW014232", "ADNEW014233", "ADNEW014234", "ADNEW014235", "ADNEW014236", "ADNEW014237", "ADNEW014238", "ADNEW014239", "ADNEW014240", "ADNEW014241", "ADNEW014242", "ADNEW014243", "ADNEW014244", "ADNEW014245", "ADNEW014246", "ADNEW014247", "ADNEW014248", "ADNEW014249", "ADNEW014275", "ADNEW014276", "ADNEW014277", "ADNEW014278", "ADNEW014279", "ADNEW014280", "ADNEW014281", "ADNEW014282", "ADNEW014283", "ADNEW014284", "ADNEW014285", "ADNEW014286", "ADNEW014287", "ADNEW014288", "ADNEW014289", "ADNEW014290", "ADNEW014291", "ADNEW014292", "ADNEW014470", "ADNEW014500", "ADNEW014501", "ADNEW014509", "ADNEW014513", "ADNEW014514", "ADNEW014516", "ADNEW014517", "ADNEW014518", "ADNEW014519", "ADNEW014520", "ADNEW014521", "ADNEW014522", "ADNEW014523", "ADNEW014524", "ADNEW014525", "ADNEW014526", "ADNEW014527", "ADNEW014528", "ADNEW014529", "ADNEW014530", "ADNEW014531", "ADNEW014532", "ADNEW014533", "ADNEW014534", "ADNEW014535", "ADNEW014536", "ADNEW014537", "ADNEW014538", "ADNEW014539", "ADNEW014540", "ADNEW014541", "ADNEW014542", "ADNEW014543", "ADNEW014544", "ADNEW014545", "ADNEW014546", "ADNEW014547", "ADNEW014548", "ADNEW014549", "ADNEW014550", "ADNEW014551", "ADNEW014552", "ADNEW014553", "ADNEW014554", "ADNEW014555", "ADNEW014556", "ADNEW014557", "ADNEW014558", "ADNEW014559", "ADNEW014560", "ADNEW014561", "ADNEW014562", "ADNEW014563", "ADNEW014564", "ADNEW014565", "ADNEW014566", "ADNEW014567", "ADNEW014568", "ADNEW014569", "ADNEW014570", "ADNEW014571", "ADNEW014572", "ADNEW014573", "ADNEW014574", "ADNEW014575", "ADNEW014576", "ADNEW014581", "ADNEW014582", "ADNEW014602", "ADNEW014603", "ADNEW014604", "ADNEW014605", "ADNEW014606", "ADNEW014607", "ADNEW014608", "ADNEW014609", "ADNEW014610", "ADNEW014611", "ADNEW014612", "ADNEW014613", "ADNEW014614", "ADNEW014615", "ADNEW014616", "ADNEW014618", "ADNEW014620", "ADNEW014720", "ADNEW014721", "ADNEW014722", "ADNEW014723", "ADNEW014724", "ADNEW014725", "ADNEW014726", "ADNEW014727", "ADNEW014728", "ADNEW014729", "ADNEW014730", "ADNEW014731", "ADNEW014732", "ADNEW014733", "ADNEW014734", "ADNEW014735", "ADNEW014736", "ADNEW014737", "ADNEW014738", "ADNEW014749", "ADNEW014750", "ADNEW014751", "ADNEW014752", "ADNEW014753", "ADNEW014754", "ADNEW014755", "ADNEW014756", "ADNEW014757", "ADNEW014758", "ADNEW014759", "ADNEW014760", "ADNEW014761", "ADNEW014762", "ADNEW014763", "ADNEW014764", "ADNEW014785", "ADNEW014786", "ADNEW014787", "ADNEW014788", "ADNEW014789", "ADNEW014790", "ADNEW014791", "ADNEW014792", "ADNEW014793", "ADNEW014794", "ADNEW014795", "ADNEW014796", "ADNEW014797", "ADNEW014798", "ADNEW014799", "ADNEW014800", "ADNEW014801", "ADNEW014802", "ADNEW014803", "ADNEW014804", "ADNEW014805", "ADNEW014806", "ADNEW014807", "ADNEW014808", "ADNEW014809", "ADNEW014810", "ADNEW014811", "ADNEW014812", "ADNEW014813", "ADNEW014814", "ADNEW014815", "ADNEW014816", "ADNEW014817", "ADNEW014818", "ADNEW014819", "ADNEW014820", "ADNEW014823", "ADNEW014880", "ADNEW014883", "ADNEW014913", "ADNEW014914", "ADNEW014915", "ADNEW014916", "ADNEW014917", "ADNEW014918", "ADNEW014919", "ADNEW014920", "ADNEW014921", "ADNEW014922", "ADNEW014923", "ADNEW014924", "ADNEW014925", "ADNEW014926", "ADNEW014927", "ADNEW014928", "ADNEW014929", "ADNEW014930", "ADNEW014931", "ADNEW014932", "ADNEW014933", "ADNEW014934", "ADNEW014935", "ADNEW014936", "ADNEW014937", "ADNEW014938", "ADNEW014939", "ADNEW014940", "ADNEW014941", "ADNEW014942", "ADNEW014943", "ADNEW014944", "ADNEW014945", "ADNEW014946", "ADNEW014947", "ADNEW014948", "ADNEW014949", "ADNEW014954", "ADNEW014955", "ADNEW014956", "ADNEW014957", "ADNEW014958", "ADNEW014959", "ADNEW014960", "ADNEW014961", "ADNEW014962", "ADNEW014963", "ADNEW014964", "ADNEW014965", "ADNEW014966", "ADNEW014967", "ADNEW014968", "ADNEW014970", "ADNEW014971", "ADNEW014972", "ADNEW014973", "ADNEW014974", "ADNEW014975", "ADNEW015026", "ADNEW015027", "ADNEW015028", "ADNEW015029", "ADNEW015030", "ADNEW015031", "ADNEW015032", "ADNEW015033", "ADNEW015034", "ADNEW015035", "ADNEW015036", "ADNEW015037", "ADNEW015038", "ADNEW015039", "ADNEW015040", "ADNEW015041", "ADNEW015042", "ADNEW015043", "ADNEW015191", "ADNEW015192", "ADNEW015193", "ADNEW015194", "ADNEW015195", "ADNEW015196", "ADNEW015197", "ADNEW015198", "ADNEW015199", "ADNEW015200", "ADNEW015201", "ADNEW015202", "ADNEW015203", "ADNEW015204", "ADNEW015205", "ADNEW015206", "ADNEW015207", "ADNEW015208", "ADNEW015209", "ADNEW015210", "ADNEW015211", "ADNEW015212", "ADNEW015213", "ADNEW015214", "ADNEW015215", "ADNEW015216", "ADNEW015243", "ADNEW015245", "ADNEW015246", "ADNEW015250", "ADNEW015256", "ADNEW015257", "ADNEW015258", "ADNEW015264", "ADNEW015265", "ADNEW015270", "ADNEW015271", "ADNEW015272", "ADNEW015275", "ADNEW015276", "ADNEW015277", "ADNEW015278", "ADNEW015347", "ADNEW015468", "ADNEW015469", "ADNEW015477", "ADNEW015478", "ADNEW015479", "ADNEW015480", "ADNEW015481", "ADNEW015482", "ADNEW015483", "ADNEW015484", "ADNEW015485", "ADNEW015486", "ADNEW015487", "ADNEW015488", "ADNEW015489", "ADNEW015490", "ADNEW015491", "ADNEW015523", "ADNEW015524", "ADNEW015525", "ADNEW015526", "ADNEW015527", "ADNEW015528", "ADNEW015529", "ADNEW015530", "ADNEW015531", "ADNEW015532", "ADNEW015533", "ADNEW015534", "ADNEW015535", "ADNEW015536", "ADNEW015537", "ADNEW015538", "ADNEW015539", "ADNEW015540", "ADNEW015541", "ADNEW015542", "ADNEW015543", "ADNEW015544", "ADNEW015545", "ADNEW015546", "ADNEW015547", "ADNEW015548", "ADNEW015549", "ADNEW015550", "ADNEW015551", "ADNEW015552", "ADNEW015553", "ADNEW015554", "ADNEW015555", "ADNEW015556", "ADNEW015557", "ADNEW015597", "ADNEW015600", "ADNEW015611", "ADNEW015686", "ADNEW015712", "ADNEW015801", "ADNEW015802", "ADNEW015809", "ADNEW015844", "ADNEW015845", "ADNEW015846", "ADNEW015847", "ADNEW019003", "ADNEW019004", "ADNEW019005", "ADNEW019006", "ADNEW019007", "ADNEW019008", "ADNEW019068", "ADNEW020124", "ADNEW020130", "ADNEW020131", "ADNEW020132", "ADNEW020133", "ADNEW020134", "ADNEW020135", "ADNEW020136", "ADNEW020252", "ADNEW020253", "ADNEW020254", "ADNEW020255", "ADNEW020256", "ADNEW020257", "ADNEW020258", "ADNEW020259", "ADNEW020260", "ADNEW020261", "ADNEW020262", "ADNEW020263", "ADNEW020264", "ADNEW020265", "ADNEW020266", "ADNEW020267", "ADNEW020268", "ADNEW020269", "ADNEW020270", "ADNEW020271", "ADNEW020272", "ADNEW020273", "ADNEW020274", "ADNEW020275", "ADE064142", "ADE064142", "ADE120671", "ADE120671", "ADE080635", "ADE080973", "ADE080974", "ADE080975", "ADE121093", "ADE121195", "ADE121335", "ADE121354", "ADE121453", "ADNEW000721", "ADNEW012762", "ADNEW012868", "ADNEW012990", "ADNEW013043" };
+
+
                 var Qry = Query.Or(Query.In("UniqueId", new BsonArray(code_split)), Query.In("AssetNo", new BsonArray(code_split)));
                 datalist = _assetRepository.FindAll(Qry).ToList();
 
@@ -10293,7 +10604,7 @@ namespace Prosol.Core
                 if (data != null)
                 {
                     obj.AssetNo = data.AssetNo;
-                    //obj.TagNo = drw[1].ToString();
+                    obj.TagNo = drw[1].ToString();
                     objLst.Add(obj);
                 }
 
@@ -10381,9 +10692,9 @@ namespace Prosol.Core
             return res;
         }
 
-        public string GenerateQRCode(QRRequestModel model, out string tagNo)
+        public string GenerateQRCode(QRRequestModel model, ref string tagNo)
         {
-            tagNo = "3" + (GetLastRunning("VT") + 1).ToString("D7");
+            //tagNo = "3" + (GetLastRunning("VT") + 1).ToString("D7");
 
             if (string.IsNullOrEmpty(model.fileName))
             {
@@ -10398,6 +10709,14 @@ namespace Prosol.Core
             {
                 asset.AssetImages.VirtualTagImage = new[] { model.fileName };
             }
+            else
+            {
+                asset.AssetImages = new AssetImage
+                {
+                    VirtualTagImage = new[] { model.fileName }
+                };
+            }
+
             asset.VirtualTagNo = tagNo;
             insertImages(asset);
             UpdateRunning("VT", int.Parse(tagNo.Substring(1)));
@@ -10411,8 +10730,8 @@ namespace Prosol.Core
             using (var qrCode = new QRCode(qrCodeData))
             using (var qrImage = qrCode.GetGraphic(20))
             {
-                //string logoPath = HttpContext.Current.Server.MapPath("~/Images/Ad-logo.png");
-                //Bitmap logo = new Bitmap(logoPath);
+                string logoPath = HttpContext.Current.Server.MapPath("~/Images/Ad-logo.png");
+                Bitmap logo = new Bitmap(logoPath);
 
                 int finalSize = 400;
                 int qrSize = 250;
@@ -10421,7 +10740,7 @@ namespace Prosol.Core
                 using (Graphics g = Graphics.FromImage(finalImage))
                 {
                     g.Clear(Color.White);
-                    //g.DrawImage(logo, 0, 0, finalSize, 80);
+                    g.DrawImage(logo, 0, 0, finalSize, 80);
                     g.DrawImage(qrImage, (finalSize - qrSize) / 2, 90, qrSize, qrSize);
 
                     using (Font font = new Font("Arial", 36, FontStyle.Bold))
@@ -10531,6 +10850,414 @@ namespace Prosol.Core
         //    return res;
         //}
 
+        public List<Dictionary<string, object>> GetAllData(string FARId, string Role, string User, string Status, string fromdate, string todate)
+        {
+            IMongoQuery query = null;
+            var lockObject = new object();
+
+            if (Role == "PV User")
+            {
+                Role = "PVuser";
+                Status = "PV";
+            }
+            else if (Role == "Cataloguer")
+            {
+                Role = "Catalogue";
+                Status = "Catalogue";
+            }
+            else if (Role == "Reviewer")
+            {
+                Role = "Review";
+                Status = "QC";
+            }
+
+            if (!string.IsNullOrEmpty(Role) && Role != "undefined")
+            {
+                if (!string.IsNullOrEmpty(User))
+                {
+                    query = Query.EQ(Role + ".Name", User);
+                }
+            }
+
+            if (!string.IsNullOrEmpty(Status))
+            {
+                query = BuildStatusQuery(query, Status);
+            }
+
+            if (!string.IsNullOrEmpty(fromdate))
+            {
+                query = ApplyDateFilter(query, Status, fromdate, todate);
+            }
+
+            var sort = SortBy.Ascending("UniqueId");
+            string[] str = { "UniqueId", "FixedAssetNo", "SiteId", "AssetNo", "pvAssetNo", "BarcodeNumber", "OldTagNo", "AssetQRCode", "Description", "Parent", "Location", "LocationHierarchy", "ClassificationHierarchyDesc", "AggregatedClassSpecAttr", "Status", "AssetType", "FailureCode", "Priority", "MaintaineBy", "WarrentyExpDate", "Name", "SerialNo", "ModelNo", "ModelYear", "AssCondition", "OwnedBySite", "Manufacturer", "ReportGroup", "Vendor", "PurchasePrice", "InstallDate", "PO_Contract", "LoadCertExpDate", "CalCertExpDate", "CertExpDate", "TrafficCertExpDate", "Ownedby", "Maintainer", "PresentLocation", "Operatedby", "AdditionalNotes", "GIS", "AssetCondition", "AssetImages", "Equipment_Short", "Equipment_Long", "PVuser", "Catalogue", "Review", "Soureurl", "Remarks", "Rework_Remarks", "ItemStatus" };
+            var fields = Fields.Include(str);
+            //For Manual Report
+            query = Query.GTE("ItemStatus", 0);
+            var Assetlist = _assetRepository.FindAll(query).ToList();
+            //var Assetlist = _db.GetCollection<Prosol_AssetMaster>("Prosol_AssetMaster").FindAll().ToList();
+
+            List<Dictionary<string, object>> rows = new List<Dictionary<string, object>>();
+            //Dictionary<string, object> row;
+            var allAttr = _AssetattriRepository.FindAll().ToList();
+
+            System.Threading.Tasks.Parallel.ForEach(Assetlist, cde =>
+            {
+
+                var row = new Dictionary<string, object>();
+
+                var assetNo = cde.AssetNo ?? "";
+                var pvAssetNo = (cde.pvAssetNo != null && cde.pvAssetNo != assetNo) ? cde.pvAssetNo : "";
+
+                row.Add("Unique ID", cde.UniqueId);
+                row.Add("Fixedassetnum(FAR ID)", cde.FixedAssetNo ?? "");
+                row.Add("SiteId", cde.SiteId);
+                row.Add("Asset Number", assetNo);
+                row.Add("PV Asset Number", pvAssetNo);
+                row.Add("Existing BarCode(Non-Readable)", cde.BarcodeNumber ?? "");
+                row.Add("Old Asset Barcode(Readable)", cde.OldTagNo ?? "");
+                row.Add("Asset QR Code", cde.AssetQRCode ?? "");
+                row.Add("Virtual QR Code", cde.VirtualTagNo ?? "");
+                row.Add("Asset Description", cde.Description ?? "");
+                row.Add("Parent", cde.Parent ?? "");
+                row.Add("Asset Location", cde.Location ?? "");
+                row.Add("Location Hierarchy", cde.LocationHierarchy ?? "");
+                row.Add("Classificationhierarchy", cde.ClassificationHierarchyDesc ?? "");
+                row.Add("Aggregatedclassspecattributes", cde.AggregatedClassSpecAttr ?? "");
+                row.Add("Asset Status", cde.Status ?? "");
+                row.Add("Assettype", cde.AssetType ?? "");
+                row.Add("FailureCode", cde.FailureCode ?? "");
+                row.Add("Priority", cde.Priority ?? "");
+                row.Add("Maintained By", cde.MaintaineBy ?? "");
+                row.Add("Warrantyexpdate", cde.WarrentyExpDate ?? "");
+                row.Add("Name", cde.Name ?? "");
+                row.Add("Serial No", cde.SerialNo ?? "");
+                row.Add("Model No", cde.ModelNo ?? "");
+                row.Add("Model Year", cde.ModelYear ?? "");
+                row.Add("Asset Condition", (cde.AssCondition != null && cde.AssCondition != "Excellent") ? cde.AssCondition : "");
+                row.Add("OwnedBySite", cde.OwnedBySite ?? "");
+                row.Add("Manufacturer", cde.Manufacturer ?? "");
+                row.Add("ReportGroup", cde.ReportGroup ?? "");
+                row.Add("Vendor", cde.Vendor ?? "");
+                row.Add("PurchasePrice", cde.PurchasePrice ?? "");
+                row.Add("InstallDate", cde.InstallDate ?? "");
+                row.Add("PO Contract", cde.PO_Contract ?? "");
+                row.Add("Loadcertexpdate", cde.LoadCertExpDate ?? "");
+                row.Add("Calcertexpdate", cde.CalCertExpDate ?? "");
+                row.Add("Certexpdate", cde.CertExpDate ?? "");
+                row.Add("Trafficcertexpdate", cde.TrafficCertExpDate ?? "");
+                row.Add("Ownedby", cde.Ownedby ?? "");
+                row.Add("Maintaineby", cde.Maintainer ?? "");
+                row.Add("Present Location", cde.PresentLocation ?? "");
+                row.Add("Operatedby", cde.Operatedby ?? "");
+                row.Add("Additional Notes", cde.AdditionalNotes ?? "");
+
+                string coordinates = "";
+                if ((cde.GIS != null))
+                {
+                    if ((cde.GIS.LattitudeStart == "000" || cde.GIS.LongitudeStart == "000") || (cde.GIS.LattitudeStart == "00" || cde.GIS.LongitudeStart == "00") || (cde.GIS.LattitudeStart == "0" || cde.GIS.LongitudeStart == "0") || (string.IsNullOrEmpty(cde.GIS.LattitudeStart) || string.IsNullOrEmpty(cde.GIS.LongitudeStart)))
+                    {
+                        coordinates = "";
+                    }
+                    else if ((!cde.GIS.LattitudeStart.Contains("W") && !cde.GIS.LattitudeStart.Contains("N")) &&
+                            (!cde.GIS.LongitudeStart.Contains("W") && !cde.GIS.LongitudeStart.Contains("N")))
+                    {
+                        if (cde.GIS.LattitudeStart.StartsWith("2"))
+                            cde.GIS.LattitudeStart = cde.GIS.LattitudeStart + "N";
+                        else
+                            cde.GIS.LattitudeStart = cde.GIS.LattitudeStart + "E";
+                        if (cde.GIS.LongitudeStart.StartsWith("2"))
+                            cde.GIS.LongitudeStart = cde.GIS.LongitudeStart + "N";
+                        else
+                            cde.GIS.LongitudeStart = cde.GIS.LongitudeStart + "E";
+                        //cde.GIS.LongitudeStart = cde.GIS.LongitudeStart.Replace('W', 'E');
+                        coordinates = cde.GIS.LongitudeStart + "," + cde.GIS.LattitudeStart;
+                    }
+                    else if (cde.GIS.LattitudeStart.Contains("W"))
+                    {
+                        cde.GIS.LattitudeStart = cde.GIS.LattitudeStart.Replace('W', 'E');
+                        coordinates = cde.GIS.LongitudeStart + "," + cde.GIS.LattitudeStart;
+                    }
+                    else if (cde.GIS.LongitudeStart.Contains("W"))
+                    {
+                        cde.GIS.LongitudeStart = cde.GIS.LongitudeStart.Replace('W', 'E');
+                        coordinates = cde.GIS.LattitudeStart + "," + cde.GIS.LongitudeStart;
+                    }
+                    else
+                    {
+                        coordinates = cde.GIS.LattitudeStart + "," + cde.GIS.LongitudeStart;
+                    }
+                }
+                if (coordinates.Contains('Â'))
+                {
+                    coordinates = coordinates.Replace('Â', ' ');
+                }
+                StringBuilder sb = new StringBuilder();
+
+                foreach (char c in coordinates)
+                {
+                    if (c != '\\')
+                    {
+                        sb.Append(c);
+                    }
+                }
+
+                coordinates = sb.ToString();
+                row.Add("Location Coordinates", coordinates);
+
+                // Simplified asset condition logic
+                string pvCond = "";
+                if (cde.AssetCondition != null)
+                {
+                    if (cde.AssetCondition.Rank == "7") pvCond = "Excellent";
+                    else if (cde.AssetCondition.Rank == "6") pvCond = "Very Good";
+                    else if (cde.AssetCondition.Rank == "4" || cde.AssetCondition.Rank == "5") pvCond = "Good";
+                    else if (cde.AssetCondition.Rank == "2" || cde.AssetCondition.Rank == "3") pvCond = "Poor";
+                    else if (cde.AssetCondition.Rank == "1") pvCond = "Very Poor";
+
+                    if (cde.AssetCondition.Leakage == "Medium") pvCond = "Good";
+                    if (cde.AssetCondition.Damage == "High" && cde.AssetCondition.Corrosion == "High") pvCond = "Very Poor";
+                    if (cde.AssetCondition.Corrosion == "No" && cde.AssetCondition.Leakage == "No" &&
+                        cde.AssetCondition.Vibration == "No" && cde.AssetCondition.Temparature == "No" &&
+                        cde.AssetCondition.Damage == "No" && cde.AssetCondition.Smell == "No" &&
+                        cde.AssetCondition.Noise == "No") pvCond = "Excellent";
+                }
+
+                row.Add("PV Asset Condition", pvCond);
+
+                row.Add("Nameplate Text", cde.AssetImages != null && cde.AssetImages.NamePlateText != null && cde.AssetImages.NamePlateText.Length >= 1 ? cde.AssetImages.NamePlateText[0] : "");
+
+                var classification = allAttr.Find(i => i.UniqueId == cde.UniqueId);
+
+                if (classification != null)
+                {
+                    string nm = "";
+                    if (!string.IsNullOrEmpty(classification.Noun) && !string.IsNullOrEmpty(classification.Modifier))
+                    {
+                        nm = classification.Noun + "," + classification.Modifier;
+                    }
+                    else if (!string.IsNullOrEmpty(classification.Noun) && (string.IsNullOrEmpty(classification.Modifier) || classification.Modifier == "--"))
+                    {
+                        nm = classification.Noun;
+                    }
+                    row.Add("Classificationid", nm);
+                }
+                else
+                {
+                    row.Add("Classificationid", "");
+                }
+
+                row.Add("Short Desc", cde.Equipment_Short ?? "");
+                row.Add("Long Desc", cde.Equipment_Long ?? "");
+                row.Add("PV", cde.PVuser != null ? cde.PVuser.Name : "");
+
+                if (cde.PVstatus == "Completed" && cde.PVuser != null && cde.PVuser.UpdatedOn != null)
+                {
+                    DateTime date1 = DateTime.Parse(cde.PVuser.UpdatedOn.ToString());
+                    row.Add("PV Completed Date", date1.ToString("dd/MM/yyyy hh:mm:ss tt"));
+                }
+                else
+                {
+                    row.Add("PV Completed Date", "");
+                }
+
+                row.Add("Catalogue", cde.Catalogue != null ? cde.Catalogue.Name : "");
+
+                if (cde.ItemStatus > 3 && cde.Catalogue != null && cde.Catalogue.UpdatedOn != null)
+                {
+                    DateTime date2 = DateTime.Parse(cde.Catalogue.UpdatedOn.ToString());
+                    row.Add("Catalogue Completed Date", date2.ToString("dd/MM/yyyy hh:mm:ss tt"));
+                }
+                else
+                {
+                    row.Add("Catalogue Completed Date", "");
+                }
+
+                row.Add("QC", cde.Review != null ? cde.Review.Name : "");
+
+                if (cde.ItemStatus > 5 && cde.Review != null && cde.Review.UpdatedOn != null)
+                {
+                    DateTime date3 = DateTime.Parse(cde.Review.UpdatedOn.ToString());
+                    row.Add("QC Completed Date", date3.ToString("dd/MM/yyyy hh:mm:ss tt"));
+                }
+                else
+                {
+                    row.Add("QC Completed Date", "");
+                }
+
+                row.Add("URL", cde.Soureurl ?? "");
+
+                if (cde.Doc_Availability == true)
+                    row.Add("Documents", "Available");
+                else
+                    row.Add("Documents", "Not Available");
+
+                row.Add("PV Remarks", cde.Remarks ?? "");
+                row.Add("Rework Remarks", cde.Rework_Remarks ?? "");
+
+                // Determine status based on ItemStatus
+                string status;
+                switch (cde.ItemStatus)
+                {
+                    case 0:
+                        status = "PV Not Assigned";
+                        break;
+                    case 1:
+                        status = "PV Pending";
+                        break;
+                    case 2:
+                        status = "Catalogue Pending";
+                        break;
+                    case 3:
+                        status = "Catalogue Saved";
+                        break;
+                    case 4:
+                        status = "QC Pending";
+                        break;
+                    case 5:
+                        status = "QC Saved";
+                        break;
+                    default:
+                        status = "Released";
+                        break;
+                }
+                row.Add("Status", status);
+
+                lock (lockObject)
+                {
+                    rows.Add(row);
+                }
+            });
+
+
+            return rows;
+        }
+
+        private string MandatoryMissing(string sDesc, string noun, string modifier, List<Asset_AttributeList> lst)
+        {
+            string result = "";
+            var query = Query.And(Query.EQ("Noun", noun), Query.EQ("Modifier", modifier));
+            var chaLst = _CharateristicRepository.FindAll(query).ToList();
+            var fChaLst = chaLst.Where(l => l.Mandatory == "Yes").ToList();
+            foreach (var cha in fChaLst)
+            {
+                var vLst = lst.Find(v => v.Characteristic == cha.Characteristic);
+                string val = "";
+                if(vLst != null)
+                val = vLst.Value;
+                if (!string.IsNullOrEmpty(sDesc) && !string.IsNullOrEmpty(val))
+                {
+                    if (!sDesc.Contains(val))
+                    {
+                        if (string.IsNullOrEmpty(result))
+                            result += val;
+                        else
+                            result += "," + val;
+                    }
+                }
+            }
+            return result;
+        }
+
+        public List<Dictionary<string, object>> GetMissingData()
+        {
+            var lockObject = new object();
+            var Assetlist = _assetRepository.FindAll().ToList();
+            List<Dictionary<string, object>> rows = new List<Dictionary<string, object>>();
+            //var allAttr = _AssetattriRepository.FindAll().ToList();
+
+            System.Threading.Tasks.Parallel.ForEach(Assetlist, cde =>
+            {
+
+                var row = new Dictionary<string, object>();
+
+                var assetNo = cde.AssetNo ?? "";
+                var pvAssetNo = (cde.pvAssetNo != null && cde.pvAssetNo != assetNo) ? cde.pvAssetNo : "";
+
+                row.Add("Unique ID", cde.UniqueId);
+                row.Add("Asset Number", assetNo);
+                int assetImg = 0;
+                int maxImg = 0;
+                int np1 = 0;
+                int np2 = 0;
+                int oTag = 0;
+                int nTag = 0;
+                int vTag = 0;
+                if (cde.AssetImages != null)
+                {
+                    if (cde.AssetImages.AssetImgs != null && cde.AssetImages.AssetImgs.Count() > 0)
+                        assetImg = cde.AssetImages.AssetImgs.Count();
+                    if (cde.AssetImages.MatImgs != null && cde.AssetImages.MatImgs.Count() > 0)
+                        maxImg = cde.AssetImages.MatImgs.Count();
+                    if (cde.AssetImages.NamePlateImge != null && cde.AssetImages.NamePlateImge.Count() > 0)
+                        np1 = cde.AssetImages.NamePlateImge.Count();
+                    if (cde.AssetImages.NamePlateImgeTwo != null && cde.AssetImages.NamePlateImgeTwo.Count() > 0)
+                        np2 = cde.AssetImages.NamePlateImgeTwo.Count();
+                    if (cde.AssetImages.OldTagImage != null && cde.AssetImages.OldTagImage.Count() > 0)
+                        oTag = cde.AssetImages.OldTagImage.Count();
+                    if (cde.AssetImages.NewTagImage != null && cde.AssetImages.NewTagImage.Count() > 0)
+                        nTag = cde.AssetImages.NewTagImage.Count();
+                    if (cde.AssetImages.VirtualTagImage != null && cde.AssetImages.VirtualTagImage.Count() > 0)
+                        vTag = cde.AssetImages.VirtualTagImage.Count();
+                }
+                row.Add("Asset Images", assetImg);
+                row.Add("Maximo Images", maxImg);
+                row.Add("NP1 Images", np1);
+                row.Add("NP2 Images", np2);
+                row.Add("Old Tag Images", oTag);
+                row.Add("New Tag Images", nTag);
+                row.Add("Virtual Tag Images", vTag);
+                //string missingValue = "";
+                //var attr = allAttr.Find(a => a.UniqueId == cde.UniqueId);
+                //if(attr != null)
+                //{
+                //    if (attr.Noun != null&&attr.Modifier != null&&attr.Characterisitics != null)
+                //    {
+                //        missingValue = MandatoryMissing(cde.Equipment_Short, attr.Noun, attr.Modifier, attr.Characterisitics);
+                //    }
+                //}
+                //row.Add("Noun", attr?.Noun ?? "");
+                //row.Add("Modifier", attr?.Modifier ?? "");
+                //row.Add("Short Description", cde.Equipment_Short ?? "");
+                //row.Add("Long Description", cde.Equipment_Long ?? "");
+                //row.Add("Mandatory Missing", missingValue);
+
+                string status;
+                switch (cde.ItemStatus)
+                {
+                    case 0:
+                        status = "PV Not Assigned";
+                        break;
+                    case 1:
+                        status = "PV Pending";
+                        break;
+                    case 2:
+                        status = "Catalogue Pending";
+                        break;
+                    case 3:
+                        status = "Catalogue Saved";
+                        break;
+                    case 4:
+                        status = "QC Pending";
+                        break;
+                    case 5:
+                        status = "QC Saved";
+                        break;
+                    default:
+                        status = "Released";
+                        break;
+                }
+                row.Add("Status", status);
+
+                lock (lockObject)
+                {
+                    rows.Add(row);
+                }
+            });
+
+
+            return rows;
+        }
 
     }
     

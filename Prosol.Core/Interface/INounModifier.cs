@@ -38,5 +38,6 @@ namespace Prosol.Core.Interface
         bool AssetCreate(Prosol_NounModifiers NM, HttpPostedFileBase file);
         IEnumerable<Prosol_NounModifiers> GetAssetModifierList(string Noun);
         string[] AutoSearchAssetValues(string term);
+        Prosol_NounModifiers GetAssetNounModifier(string Noun, string Modifier);    
     }
 }

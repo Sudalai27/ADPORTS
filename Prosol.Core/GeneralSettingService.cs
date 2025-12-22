@@ -1216,11 +1216,11 @@ namespace Prosol.Core
                 //    if (mdl2 != null)
                 //    {
                 //        //mdl2.AdditionalNotes = drw1[1].ToString();
-                //        //mdl2.RegNo = drw1[1].ToString();
-                //        mdl2.RegNo = drw1[5].ToString();
-                //        mdl2.InsuranceCat = drw1[6].ToString();
-                //        mdl2.InsuranceNo = drw1[7].ToString();
-                //        mdl2.InsuranceEndDate = drw1[8].ToString();
+                //        mdl2.RegNo = drw1[1].ToString();
+                //        //mdl2.RegNo = drw1[5].ToString();
+                //        //mdl2.InsuranceCat = drw1[6].ToString();
+                //        //mdl2.InsuranceNo = drw1[7].ToString();
+                //        //mdl2.InsuranceEndDate = drw1[8].ToString();
                 //        //mdl2.ItemStatus = 6;
                 //        _assetmasterRepository.Add(mdl2);
                 //    }
@@ -1297,26 +1297,44 @@ namespace Prosol.Core
                 //    cunt++;
                 //}
 
-                //foreach (DataRow drw1 in dt1.Rows)
+                //Remove EX Duplicates
+                //var lst = _AssetAttributesRepository.FindAll().ToList();
+                //var dupLst = new List<Prosol_AssetAttributes>();
+                //foreach (var mdl1 in lst)
                 //{
-                //    var query1 = Query.Or(Query.EQ("AssetNo", drw1[0].ToString()), Query.EQ("UniqueId", drw1[0].ToString()));
-                //    var mdl1 = _AssetAttributesRepository.FindOne(query1);
-                //    var query2 = Query.Or(Query.EQ("AssetNo", drw1[1].ToString()), Query.EQ("UniqueId", drw1[1].ToString()));
-                //    var mdl2 = _AssetAttributesRepository.FindOne(query2);
-                //    if (mdl1 != null)
+                //    if(mdl1.exCharacterisitics != null && mdl1.exCharacterisitics.Count() > 0)
                 //    {
-                //        if (mdl2 != null)
+                //        bool hasDuplicates = mdl1.exCharacterisitics
+                //                            .GroupBy(x => x.Characteristic.ToUpper())
+                //                            .Any(g => g.Count() > 1);
+                //        if (hasDuplicates)
                 //        {
-                //            mdl2.Characterisitics = mdl1.Characterisitics;
-                //            _AssetAttributesRepository.Add(mdl2);
-                //        }
-                //        else
-                //        {
-                //            mdl2 = new Prosol_AssetAttributes();
-                //            mdl2.Characterisitics = mdl1.Characterisitics;
-                //            _AssetAttributesRepository.Add(mdl2);
+                //            dupLst.Add(mdl1);
                 //        }
                 //    }
+                //}
+                //foreach (var dup in dupLst)
+                //{
+                //    dup.exCharacterisitics = dup.exCharacterisitics
+                //            .GroupBy(x => x.Characteristic.ToUpper())
+                //            .Select(g => new Asset_AttributeList
+                //            {
+                //                Characteristic = g.First().Characteristic.ToUpper(),
+                //                Value = g.First().Value.ToUpper()
+                //            })
+                //            .ToList();
+                //    _AssetAttributesRepository.Add(dup);
+                //    //if (mdl2 != null)
+                //    //{
+                //    //    mdl2.Characterisitics = mdl1.Characterisitics;
+                //    //    _AssetAttributesRepository.Add(mdl2);
+                //    //}
+                //    //else
+                //    //{
+                //    //    mdl2 = new Prosol_AssetAttributes();
+                //    //    mdl2.Characterisitics = mdl1.Characterisitics;
+                //    //    _AssetAttributesRepository.Add(mdl2);
+                //    //}
                 //    cunt++;
                 //}
 
@@ -1418,12 +1436,41 @@ namespace Prosol.Core
                 //    var mdl = _datamasterRepository.FindOne(query1);
                 //    if (mdl != null)
                 //    {
-                //        mdl.Noun = drw1[1].ToString();
-                //        mdl.Modifier = drw1[2].ToString();
+                //        //mdl.Shortdesc = drw1[1].ToString();
+                //        //mdl.Shortdesc_ = drw1[2].ToString();
+                //        //mdl.Longdesc = drw1[3].ToString();
+                //        //mdl.MissingValue = drw1[4].ToString();
+                //        //mdl.exMissingValue = drw1[5].ToString();
+                //        //mdl.EnrichedValue = drw1[6].ToString();
+                //        mdl.Longdesc = drw1[1].ToString();
+                //        mdl.MissingValue = drw1[2].ToString();
+                //        mdl.exMissingValue = drw1[3].ToString();
+                //        mdl.EnrichedValue = drw1[4].ToString();
                 //        _datamasterRepository.Add(mdl);
                 //        cunt++;
                 //    }
                 //}
+
+                foreach (DataRow drw1 in dt1.Rows)
+                {
+                    var query1 = Query.Or(Query.EQ("UniqueId", drw1[0].ToString()), Query.EQ("AssetNo", drw1[0].ToString()));
+                    var mdl = _assetmasterRepository.FindOne(query1);
+                    if (mdl != null)
+                    {
+                        var flg = drw1[1].ToString();
+                        if(flg == "QR")
+                        {
+                            mdl.AssetQRCode = drw1[2].ToString();
+                            mdl.NewTagNo = drw1[2].ToString();
+                        }
+                        else if(flg == "VT")
+                        {
+                            mdl.VirtualTagNo = drw1[2].ToString();
+                        }
+                        _assetmasterRepository.Add(mdl);
+                        cunt++;
+                    }
+                }
 
 
                 //foreach (DataRow drw1 in dt1.Rows)
@@ -1439,33 +1486,38 @@ namespace Prosol.Core
                 //    }
                 //}
 
-                foreach (DataRow drw1 in dt1.Rows)
-                {
-                    var query1 = Query.EQ("UniqueId", drw1[0].ToString());
-                    var mdl = _assetmasterRepository.FindOne(query1);
-                    if (mdl != null)
-                    {
-                        if (drw1[1].ToString() == "NewTagNo")
-                            mdl.AssetImages.NewTagImage = null;
-                        if (drw1[1].ToString() == "Virtual")
-                            mdl.AssetImages.VirtualTagImage = null;
-                        //mdl.Manufacturer = drw1[1].ToString();
-                        //mdl.Manufacture = drw1[1].ToString();
-                        //mdl.ModelNo = drw1[2].ToString();
-                        //mdl.SerialNo = drw1[3].ToString();
-                        //mdl.ModelYear = drw1[4].ToString();
-                        //mdl.RegNo = drw1[1].ToString();
-                        //mdl.Soureurl = drw1[5].ToString();
-                        //mdl.Rework_Remarks = drw1[6].ToString();
-                        //mdl.Equipment_Short = drw1[2].ToString();
-                        //mdl.Equipment_Long = drw1[3].ToString();
-                        //mdl.EnrichedValue = drw1[4].ToString();
-                        //mdl.MissingValue = drw1[5].ToString();
-                        //mdl.RepeatedValue = drw1[6].ToString();
-                        _assetmasterRepository.Add(mdl);
-                        cunt++;
-                    }
-                }
+                //foreach (DataRow drw1 in dt1.Rows)
+                //{
+                //    var query1 = Query.Or(Query.EQ("AssetNo", drw1[0].ToString()), Query.EQ("UniqueId", drw1[0].ToString()));
+                //    var mdl = _assetmasterRepository.FindOne(query1);
+                //    if (mdl != null)
+                //    {
+                //        mdl.pvAssetNo = drw1[1].ToString();
+                //        mdl.PresentLocation = drw1[2].ToString();
+                //        mdl.AdditionalNotes = drw1[3].ToString();
+                //        mdl.ReportStatus = drw1[4].ToString();
+                //        //mdl.Description_ = drw1[1].ToString();
+                //        //if (drw1[1].ToString() == "NewTagNo")
+                //        //    mdl.AssetImages.NewTagImage = null;s
+                //        //if (drw1[1].ToString() == "Virtual")
+                //        //    mdl.AssetImages.VirtualTagImage = null;
+                //        //mdl.Manufacturer = drw1[1].ToString();
+                //        //mdl.Manufacture = drw1[1].ToString();
+                //        //mdl.ModelNo = drw1[2].ToString();
+                //        //mdl.SerialNo = drw1[3].ToString();
+                //        //mdl.ModelYear = drw1[4].ToString();
+                //        //mdl.RegNo = drw1[1].ToString();
+                //        //mdl.Soureurl = drw1[5].ToString();
+                //        //mdl.Rework_Remarks = drw1[6].ToString();
+                //        //mdl.Equipment_Short = drw1[2].ToString();
+                //        //mdl.Equipment_Long = drw1[3].ToString();
+                //        //mdl.EnrichedValue = drw1[4].ToString();
+                //        //mdl.MissingValue = drw1[5].ToString();
+                //        //mdl.RepeatedValue = drw1[6].ToString();
+                //        _assetmasterRepository.Add(mdl);
+                //        cunt++;
+                //    }
+                //}
 
                 //var lst = _datamasterRepository.FindAll().ToList();
                 //foreach (DataRow drw1 in dt1.Rows)
@@ -2792,7 +2844,15 @@ namespace Prosol.Core
                 //        _CharacteristicRepository.Add(CharMdl);
                 //    }
                 //}
-                cunt++;
+                //foreach (DataRow drw1 in dt1.Rows)
+                //{
+                //    var qry = Query.And(Query.EQ("Noun", drw1[0].ToString()), Query.EQ("Modifier", drw1[1].ToString()), Query.EQ("RP", "MM"));
+                //    var mdl1 = _nounModifierRepository.DeleteAll(qry);
+                //    var qryy = Query.And(Query.EQ("Noun", drw1[0].ToString()), Query.EQ("Modifier", drw1[1].ToString()), Query.EQ("Definition", "MM"));
+                //    var mdl2 = _CharacteristicRepository.DeleteAll(qryy);
+                //    cunt++;
+                //}
+                //cunt++;
             }
             return cunt + " Items assigned successfully";
 

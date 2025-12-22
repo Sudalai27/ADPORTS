@@ -6,16 +6,22 @@
 
 <link href="/Content/angular-busy.min.css" rel="stylesheet" />
 
-<div class="container" style="background: #fff;margin-top:40px;border-radius:8px;min-width:1250px">
-    <iframe src="https://adportsgroup-report.netlify.app/"
-            width="100%"
-            height="500px"
-            style="border: none;">
-    </iframe>
-</div>
+<!--<div class="container" style="background: #fff;margin-top:40px;border-radius:8px;min-width:1250px">-->
+    @*<iframe src="https://adportsgroup-report.netlify.app/"
+                width="100%"
+                height="500px"
+                style="border: none;">
+        </iframe>*@
+
+    <!--<div class="form-group">
+        <a href="@Url.Action("ReportDownload","FAR", new { id="All" })" target="_blank" style="float: right; padding-right: 20px; color: #000000; text-decoration: none"><i class="fas fa-download" aria-hidden="true"></i>&nbsp;Download</a>
+        <a href="@Url.Action("Attrdownload","FAR", new { id="Attr" })" target="_blank" style="float: right; padding-right: 20px; color: #000000; text-decoration: none"><i class="fas fa-download" aria-hidden="true"></i>&nbsp;Download Attributes</a>
+        <a href="@Url.Action("MissingDownload","FAR", new { id="Missing" })" target="_blank" style="float: right; padding-right: 20px; color: #000000; text-decoration: none"><i class="fas fa-download" aria-hidden="true"></i>&nbsp;Download Missing</a>
+    </div>
+</div>-->
 
 
-<!--<section role="main" class="content-body" ng-controller="Assetreportcontroller">
+<section role="main" class="content-body" ng-controller="Assetreportcontroller">
     <header class="alert-messages">
         <div class="col-md-12">
             <div class="col-md-6"></div>
@@ -41,11 +47,11 @@
             </li>
             <li class="{{codetab}}">
                 <a href="#Code" data-toggle="tab" aria-expanded="true"><i class="fa fa-industry"></i> Code Search</a>
-            </li>-->
+            </li>
             @*<li class="">
                     <a href="#Physical" data-toggle="tab" aria-expanded="false"><i class="fas fa-user-secret"></i> Physical Observation</a>
                 </li>*@
-        <!--</ul>
+        </ul>
         <div class="tab-content">
             <div id="Main" class="tab-pane {{desctab}}">
                 <div class="row">
@@ -59,14 +65,14 @@
                                     <div class="col-md-6">
                                         <div class="form-group">
                                             <label class="col-md-4 control-label">Between date</label>
-                                            <div class="col-md-4" ng-class="{'has-error': form.$submitted && form.Fromdate.$invalid}">-->
+                                            <div class="col-md-4" ng-class="{'has-error': form.$submitted && form.Fromdate.$invalid}">
                                                 @*<input type="date" name="Fromdate" ng-model="Fromdate" ui-date-format="yyyy/mm/dd" class="form-control" />*@
-                                                <!--<input type="text" id="txtFrom" name="Fromdate" ng-model="Fromdate" class="form-control" placeholder="Start Date" autocomplete="off">
+                                                <input type="text" id="txtFrom" name="Fromdate" ng-model="Fromdate" class="form-control" placeholder="Start Date" autocomplete="off">
 
                                             </div>
-                                            <div class="col-md-4" ng-class="{'has-error': form.$submitted && form.Todate.$invalid}">-->
+                                            <div class="col-md-4" ng-class="{'has-error': form.$submitted && form.Todate.$invalid}">
                                                 @*<input type="date" name="Todate" ng-model="Todate" ui-date-format="yyyy/mm/dd" class="form-control" />*@
-                                                <!--<input type="text" id="txtTo" name="Todate" ng-model="Todate" class="form-control" placeholder="End Date" autocomplete="off">
+                                                <input type="text" id="txtTo" name="Todate" ng-model="Todate" class="form-control" placeholder="End Date" autocomplete="off">
                                             </div>
                                         </div>
                                         <div class="form-group">
@@ -84,48 +90,42 @@
                                                 </select>
                                             </div>
                                         </div>
-                                        <div class="form-group">
+                                        @*<div class="form-group">
                                             <label class="col-md-4 control-label">Role / User</label>
                                             <div class="col-md-4" ng-class="{'has-error': form.$submitted && form.role1.$invalid }">
                                                 <select name="role1" ng-model="role" data-plugin-selectTwo class="form-control immediate-help" title="Please select at least one role" ng-change="findcontrol()">
                                                     <option value="">--Select Role--</option>
                                                     <option value="PV User">PV User </option>
                                                     <option value="Cataloguer">Cataloguer </option>
-                                                    <option value="Reviewer">Reviewer </option>-->
-                                                    @*<option value="Releaser">Customer </option>*@
+                                                    <option value="Reviewer">Reviewer </option>
+                                                    <option value="Releaser">Customer </option>
 
-                                                <!--</select>
+                                                </select>
                                             </div>
                                             <div class="col-md-4" ng-class="{'has-error': form.$submitted && form.Usr.$invalid }">
                                                 <select ng-model="user" name="Usr" id="user" data-plugin-selectTwo class="form-control populate" ng-options="x.UserName as x.UserName for x in getuser">
                                                     <option value="" selected="selected">Select User</option>
                                                 </select>
                                             </div>
-                                        </div>
-                                        <div class="form-group">
+                                        </div>*@
+                                        @*<div class="form-group">
                                             <label class="col-md-4 control-label">Attributes</label>
                                             <div class="col-md-4" ng-class="{'has-error': form.$submitted && form.role1.$invalid }">
-                                                <input type="checkbox" ng-model="Attr" ng-true-value="1"--> @*ng-click="attrValue(Attr)"*@ <!--ng-checked="Attr == 1" ng-false-value="0" id="chksss" />
+                                                <input type="checkbox" ng-model="Attr" ng-true-value="1" ng-click="attrValue(Attr)" ng-checked="Attr == 1" ng-false-value="0" id="chksss" />
                                             </div>
-                                        </div>
+                                        </div>*@
                                         <div class="form-group">
                                             <div class="col-md-4 form-submit">
 
                                             </div>
-                                            <div class="col-md-8 form-submit">-->
-                                                @*<button id="submit_button" type="submit" class="btn btn-primary" ng-click="clear()">Clear</button>*@
-                                                <!--<button id="submit_button" type="submit" class="btn btn-primary" ng-click="trackingload()">Load</button>
+                                            <div class="col-md-8 form-submit">
+                                                <button ng-disabled="status=='All'" id="submit_button" type="submit" class="btn btn-primary" ng-click="clear()">Clear</button>
+                                                <button ng-disabled="status=='All'" id="submit_button" type="submit" class="btn btn-primary" ng-click="trackingload()">Load</button>
                                                 <button id="submit_button" type="submit" class="btn btn-primary" ng-click="exportAsset()">Download Excel</button>
                                             </div>
 
                                         </div>
                                     </div>
-                                    <div class="col-md-6">-->
-                                        @*<div class="form-group">
-                                        <input type="checkbox" id="attr" name="attr" ng-model="chkAttr" ng-change="attrValue(chkAttr)">
-                                        <label for="attr">Attributes</label>
-                                    </div>*@
-                                    <!--</div>
 
                                 </div>
                                 <div class="col-md-6">
@@ -133,9 +133,9 @@
                         </div>
 
 
-                        <div class="col-xs-12">-->
-                            @*<div cg-busy="promise" class="tblLoad"></div>*@
-                            <!--<section class="panel" ng-show="len != null">
+                        <div class="col-xs-12">
+                            <div cg-busy="promise" class="tblLoad"></div>
+                            <section class="panel" ng-show="len != null">
                                 <div class="panel-body">
                                     <header style="border-radius: 5px 5px 0 0;"></header>
                                     <div class="col-md-12 table-responsive">
@@ -171,31 +171,38 @@
                                 <div class="panel-body">
                                     <div class="col-md-6">
                                         <div class="form-group">
-                                            <label class="col-md-4 control-label">Between date</label>
-                                            <div class="col-md-8" ng-class="{'has-error': form.$submitted && form.Todate.$invalid}">-->
-                                                @*<input type="date" name="Todate" ng-model="Todate" ui-date-format="yyyy/mm/dd" class="form-control" />*@
-                                                @*<input type="text" id="txtTo" name="Todate" ng-model="Todate" class="form-control" placeholder="End Date" autocomplete="off">*@
-                                                <!--<textarea class="form-control" placeholder="eg : TST-SMT-001,TST-SMT-002,TST-SMT-003 (or) ADE000001,ADE000002,ADE000003" rows="2" id="code" ng-model="assetno" ng-list="&#10;" ng-trim="false" name="code" required></textarea>
+                                            <label class="col-md-4 control-label">Codes (Unique ID only)</label>
+                                            <div class="col-md-8" ng-class="{'has-error': form.$submitted && form.Todate.$invalid}">
+                                                @*<input type="date" name="Todate" ng-model="Todate" ui-date-format="yyyy/mm/dd" class="form-control" />
+                                                <input type="text" id="txtTo" name="Todate" ng-model="Todate" class="form-control" placeholder="End Date" autocomplete="off">*@
+                                                <textarea class="form-control" placeholder="eg : ADE000001,ADE000002,ADE000003" rows="2" id="code" ng-model="assetno" ng-list="&#10;" ng-trim="false" name="code" required></textarea>
                                             </div>
                                         </div>
                                         <div class="form-group">
                                             <div class="col-md-4 form-submit">
 
                                             </div>
-                                            <div class="col-md-8 form-submit">-->
-                                                @*<button id="submit_button" type="submit" class="btn btn-primary" ng-click="clear()">Clear</button>*@
-                                                @*<button id="submit_button" type="submit" class="btn btn-primary" ng-click="trackingloadcodes()">Load</button>*@
-                                                <!--<button id="submit_button" type="submit" class="btn btn-primary" ng-click="exportAssetCodes()">Download Excel</button>
+                                            <div class="col-md-8 form-submit">
+                                                @*<button id="submit_button" type="submit" class="btn btn-primary" ng-click="clear()">Clear</button>
+        <button id="submit_button" type="submit" class="btn btn-primary" ng-click="trackingloadcodes()">Load</button>*@
+                                                <button id="submit_button" type="submit" class="btn btn-primary" ng-click="exportAssetCodes()">Download Excel</button>
                                             </div>
 
                                         </div>
                                     </div>
-                                    <div class="col-md-6">-->
-                                        @*<div class="form-group">
-                                        <input type="checkbox" id="attr" name="attr" ng-model="chkAttr" ng-change="attrValue(chkAttr)">
-                                        <label for="attr">Attributes</label>
-                                    </div>*@
-                                    <!--</div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <input type="checkbox"
+                                                   ng-true-value="1"
+                                                   ng-false-value="0"
+                                                   ng-model="chkAttr"
+                                                   style="position: relative; top: 2px"
+                                                   >
+
+                                            @*<input type="checkbox" id="attr" name="attr" ng-true-value="1" ng-false-value="0" ng-model="chkAttr" ng-change="attrValue(chkAttr)">*@
+                                            &ensp;<label for="attr">Vertical</label>
+                                        </div>
+                                    </div>
 
                                 </div>
                                 <div class="col-md-6">
@@ -203,9 +210,9 @@
                         </div>
 
 
-                        <div class="col-xs-12">-->
-                            @*<div cg-busy="promise" class="tblLoad"></div>*@
-                            <!--<section class="panel" ng-show="len != null">
+                        <div class="col-xs-12">
+                            <div cg-busy="promise" class="tblLoad"></div>
+                            <section class="panel" ng-show="len != null">
                                 <div class="panel-body">
                                     <header style="border-radius: 5px 5px 0 0;"></header>
                                     <div class="col-md-12 table-responsive">
@@ -235,7 +242,7 @@
 
 
            
-</section>-->
+</section>
 <script src="/Scripts/angular-busy.min.js"></script>
 <script src="~/Scripts/ctrls/Assetreport.js"></script>
 <script src="/Scripts/ctrls/downloadexcel.js"></script>

@@ -2573,8 +2573,6 @@ D:\1_INHOUSE\AD_Port_Main\ADPort_Dev_Final - Current\ProsolOnline\bin\Microsoft.
 D:\1_INHOUSE\AD_Port_Main\ADPort_Dev_Final - Current\ProsolOnline\bin\Microsoft.Practices.Unity.Mvc.xml
 D:\1_INHOUSE\AD_Port_Main\ADPort_Dev_Final - Current\ProsolOnline\bin\Microsoft.Practices.Unity.RegistrationByConvention.xml
 D:\1_INHOUSE\AD_Port_Main\ADPort_Dev_Final - Current\ProsolOnline\bin\MongoDB.Bson.xml
-D:\1_INHOUSE\AD_Port_Main\ADPort_Dev_Final - Current\ProsolOnline\bin\MongoDB.Driver.xml
-D:\1_INHOUSE\AD_Port_Main\ADPort_Dev_Final - Current\ProsolOnline\bin\MongoDB.Driver.Legacy.xml
 D:\1_INHOUSE\AD_Port_Main\ADPort_Dev_Final - Current\ProsolOnline\bin\Nest.xml
 D:\1_INHOUSE\AD_Port_Main\ADPort_Dev_Final - Current\ProsolOnline\bin\Newtonsoft.Json.xml
 D:\1_INHOUSE\AD_Port_Main\ADPort_Dev_Final - Current\ProsolOnline\bin\Ninject.xml

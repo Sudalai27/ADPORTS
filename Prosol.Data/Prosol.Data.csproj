@@ -88,18 +88,38 @@
       <Name>Prosol.Core</Name>
     </ProjectReference>
   </ItemGroup>
-  <ItemGroup>
-    <Folder Include="bin\Debug\" />
-  </ItemGroup>
+  <ItemGroup />
   <ItemGroup>
     <WCFMetadata Include="Service References\" />
   </ItemGroup>
   <ItemGroup>
+    <None Include="bin\Debug\Prosol.Core.dll.config" />
     <None Include="obj\Release\DesignTimeResolveAssemblyReferencesInput.cache" />
     <None Include="obj\Release\Prosol.Data.csprojResolveAssemblyReference.cache" />
     <None Include="packages.config" />
   </ItemGroup>
   <ItemGroup>
+    <Content Include="bin\Debug\AWSSDK.Core.dll" />
+    <Content Include="bin\Debug\AWSSDK.Core.pdb" />
+    <Content Include="bin\Debug\AWSSDK.Core.xml" />
+    <Content Include="bin\Debug\AWSSDK.S3.dll" />
+    <Content Include="bin\Debug\AWSSDK.S3.pdb" />
+    <Content Include="bin\Debug\AWSSDK.S3.xml" />
+    <Content Include="bin\Debug\Excel.dll" />
+    <Content Include="bin\Debug\Excel.pdb" />
+    <Content Include="bin\Debug\ICSharpCode.SharpZipLib.dll" />
+    <Content Include="bin\Debug\MongoDB.Bson.dll" />
+    <Content Include="bin\Debug\MongoDB.Bson.xml" />
+    <Content Include="bin\Debug\MongoDB.Driver.Core.dll" />
+    <Content Include="bin\Debug\MongoDB.Driver.dll" />
+    <Content Include="bin\Debug\MongoDB.Driver.Legacy.dll" />
+    <Content Include="bin\Debug\MongoDB.Driver.Legacy.xml" />
+    <Content Include="bin\Debug\MongoDB.Driver.xml" />
+    <Content Include="bin\Debug\Prosol.Core.dll" />
+    <Content Include="bin\Debug\Prosol.Core.pdb" />
+    <Content Include="bin\Debug\Prosol.Data.dll" />
+    <Content Include="bin\Debug\Prosol.Data.pdb" />
+    <Content Include="bin\Debug\QRCoder.dll" />
     <Content Include="bin\Release\Excel.dll" />
     <Content Include="bin\Release\Excel.pdb" />
     <Content Include="bin\Release\ICSharpCode.SharpZipLib.dll" />

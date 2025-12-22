@@ -118,25 +118,25 @@
 
                     <div class="tabs create-panel">
                         <ul class="nav nav-tabs">
-                            <li class="active">
-                                <a href="#Single" data-toggle="tab" ng-click="resdwn=false;resdwn1=false;resdwn2=false;resdwn3=false" aria-expanded="true">Add Dictionary</a>
-                            </li>
-                            @*<li>
-                                    <a href="#NounModifier" data-toggle="tab" ng-click="resdwn=true;resdwn1=false;resdwn2=false;resdwn3=false" aria-expanded="false">Noun Modifier Bulk Upload</a>
-                                </li>
-                                <li>
-                                    <a href="#Charateristic" data-toggle="tab" ng-click="resdwn=false;resdwn1=true;resdwn2=false;resdwn3=false" aria-expanded="false">Charateristic Bulk Upload</a>
-                                </li>
-                                <li>
-                                    <a href="#Value" data-toggle="tab" ng-click="resdwn=false;resdwn1=false;resdwn2=true;resdwn3=false" aria-expanded="false">Value Bulk Upload</a>
-                                </li>*@
+                            @*<li class="active">
+            <a href="#Single" data-toggle="tab" ng-click="resdwn=false;resdwn1=false;resdwn2=false;resdwn3=false" aria-expanded="true">Add Dictionary</a>
+        </li>
+        <li>
+                <a href="#NounModifier" data-toggle="tab" ng-click="resdwn=true;resdwn1=false;resdwn2=false;resdwn3=false" aria-expanded="false">Noun Modifier Bulk Upload</a>
+            </li>
+            <li>
+                <a href="#Charateristic" data-toggle="tab" ng-click="resdwn=false;resdwn1=true;resdwn2=false;resdwn3=false" aria-expanded="false">Charateristic Bulk Upload</a>
+            </li>
+            <li>
+                <a href="#Value" data-toggle="tab" ng-click="resdwn=false;resdwn1=false;resdwn2=true;resdwn3=false" aria-expanded="false">Value Bulk Upload</a>
+            </li>*@
                             <li>
                                 <a href="#View" data-toggle="tab" ng-click="resdwn=false;resdwn1=false;resdwn2=false;resdwn3=true" aria-expanded="false">View Dictionary</a>
                             </li>
                             @*<a ng-show="resdwn!=false" class="download pull-right" href="/Common/NounModiferTemplate.xlsx"><i class="fa fa-download example-2"></i>&nbsp; Download Template</a>
-                                <a ng-show="resdwn1!=false" class="download pull-right" href="/Common/CharacteristicsTemplate.xlsx"><i class="fa fa-download example-2"></i>&nbsp; Download Template</a>
-                                <a ng-show="resdwn2!=false" class="download pull-right" href="/Common/NMValuesTemplate.xlsx"><i class="fa fa-download example-2"></i>&nbsp; Download Template</a>
-                                <a ng-show="resdwn3!=false" class="download pull-right" href="/Common/NMCharUomTemplate.xlsx"><i class="fa fa-download example-2"></i>&nbsp; Download Template</a>*@
+        <a ng-show="resdwn1!=false" class="download pull-right" href="/Common/CharacteristicsTemplate.xlsx"><i class="fa fa-download example-2"></i>&nbsp; Download Template</a>
+        <a ng-show="resdwn2!=false" class="download pull-right" href="/Common/NMValuesTemplate.xlsx"><i class="fa fa-download example-2"></i>&nbsp; Download Template</a>
+        <a ng-show="resdwn3!=false" class="download pull-right" href="/Common/NMCharUomTemplate.xlsx"><i class="fa fa-download example-2"></i>&nbsp; Download Template</a>*@
                         </ul>
                         <div class="tab-content">
                             <div id="Single" class="tab-pane active">
@@ -307,7 +307,7 @@
 
                                                                         <select class="form-control" ng-init="CharaRw.Mandatory==null?CharaRw.Mandatory='No':CharaRw.Mandatory" ng-model="CharaRw.Mandatory" ng-options="lst for lst in ['No','Yes']"></select>
                                                                     </td>
-                                                                    <td ng-show="false">
+                                                                    <td >
                                                                         <input type="text" class="form-control" ng-model="CharaRw.Definition" id="CharDef"  ng-change="onCharacteristicChange('Definition',CharaRw.Definition)">
                                                                     </td>
                                                                     <td>

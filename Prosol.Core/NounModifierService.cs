@@ -185,7 +185,7 @@ namespace Prosol.Core
             try
             {
                 //Noun Modifier DB write
-                var query = Query.And(Query.EQ("Noun", NM.Noun), Query.EQ("Modifier", NM.Modifier));
+                var query = Query.And(Query.EQ("Noun", NM.Noun), Query.EQ("Modifier", NM.Modifier), Query.EQ("RP", "Equ"));
                 // var query = Query.EQ("_id", NM._id);
 
                 var ObjStr = _nounModifierRepository.FindOne(query);
@@ -319,6 +319,20 @@ namespace Prosol.Core
                 byte[] byt = _nounModifierRepository.GridFsFindOne(query1);
                 if(byt != null)
                 Nm.FileData = String.Format("data:image/jpg;base64,{0}", Convert.ToBase64String(byt));
+            }
+            return Nm;
+        }
+        public virtual Prosol_NounModifiers GetAssetNounModifier(string Noun, string Modifier)
+        {
+            var sort = SortBy.Ascending("Noun");
+            var query = Query.And(Query.EQ("Noun", Noun), Query.EQ("Modifier", Modifier), Query.EQ("RP", "Equ"));
+            var Nm = _nounModifierRepository.FindOne(query);
+            if (Nm != null && Nm.ImageId != null)
+            {
+                var query1 = Query.EQ("_id", new ObjectId(Nm.ImageId));
+                byte[] byt = _nounModifierRepository.GridFsFindOne(query1);
+                if (byt != null)
+                    Nm.FileData = String.Format("data:image/jpg;base64,{0}", Convert.ToBase64String(byt));
             }
             return Nm;
         }

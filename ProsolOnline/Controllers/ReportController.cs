@@ -1107,25 +1107,24 @@ namespace ProsolOnline.Controllers
                     fileName = "PV_Report";
                 }
 
-                ClosedXML.Excel.XLWorkbook wbook = new ClosedXML.Excel.XLWorkbook();
+                ClosedXML.Excel.XLWorkbook wbook =
+                new ClosedXML.Excel.XLWorkbook(ClosedXML.Excel.XLEventTracking.Disabled);
+
                 wbook.Worksheets.Add(dt, "tab1");
 
                 // Prepare the response
                 HttpResponseBase httpResponse = Response;
                 httpResponse.Clear();
                 httpResponse.ContentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
-                //Provide you file name here
-                //httpResponse.AddHeader("content-disposition", "attachment;filename=\"TrackReport.xlsx\"");
                 httpResponse.AddHeader("Content-Disposition", $"attachment; filename=\"{fileName}.xlsx\"");
 
-                // Flush the workbook to the Response.OutputStream
-                using (MemoryStream memoryStream = new MemoryStream())
-                {
-                    wbook.SaveAs(memoryStream);
-                    memoryStream.WriteTo(httpResponse.OutputStream);
-                    memoryStream.Close();
-                }
+                // 👉 Save directly to output stream (NO MemoryStream → NO OutOfMemory)
+                wbook.SaveAs(httpResponse.OutputStream);
 
+                // Release memory
+                wbook.Dispose();
+
+                httpResponse.Flush();
                 httpResponse.End();
 
             }

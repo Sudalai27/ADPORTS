@@ -20,10 +20,12 @@ using System.Web;
 using System.Net;
 using System.Collections;
 using System.Reflection;
+using System.Threading;
+using System.Collections.Concurrent;
 
 namespace Prosol.Core
 {
-    public class CatalogueService : ICatalogue
+    public class CatalogueService : ICatalogue  
     {
 
         private readonly IRepository<Prosol_Vendor> _VendorRepository;
@@ -592,127 +594,134 @@ namespace Prosol.Core
             //DataTable resTbl = dt1.AsEnumerable().GroupBy(x => x.Field<string>("Itemcode")).Select(x => x.First()).CopyToDataTable();
 
             //var LstNM = new List<Prosol_Datamaster>();
-            foreach (DataRow drw1 in dt1.Rows)
+            try
+            {
+                foreach (DataRow drw1 in dt1.Rows)
+                {
+
+                    var query1 = Query.And(Query.EQ("Materialcode", drw1[0].ToString()));
+                    var mdl1 = _DatamasterRepository.FindOne(query1);
+
+                    if (mdl1 != null)
+                    {
+                        int flg = 0; int inc = 0, sup = 0;
+                        if (mdl1.Vendorsuppliers != null && mdl1.Vendorsuppliers.Count > 0)
+                        {
+
+                            foreach (var v in mdl1.Vendorsuppliers)
+                            {
+
+                                //if (!string.IsNullOrEmpty(drw1["NAME_" + inc].ToString()) || !string.IsNullOrEmpty(drw1["NO_" + inc].ToString()))
+                                //{
+                                v.Type = drw1["LABEL_" + inc].ToString();
+                                v.Name = drw1["NAME_" + inc].ToString();
+                                v.Refflag = drw1["FLAG_" + inc].ToString();
+                                v.RefNo = drw1["NO_" + inc].ToString();
+                                v.s = 1;
+                                v.l = 1;
+                                //   }
+                                inc++;
+
+
+                            }
+                            while (dt1.Columns.Contains("NAME_" + inc) && (!string.IsNullOrEmpty(drw1["NAME_" + inc].ToString()) || !string.IsNullOrEmpty(drw1["NO_" + inc].ToString()) || !string.IsNullOrEmpty(drw1["FLAG_" + inc].ToString())))
+                            {
+                                if (mdl1.Vendorsuppliers == null)
+                                    mdl1.Vendorsuppliers = new List<Vendorsuppliers>();
+
+                                while (mdl1.Vendorsuppliers.Count <= inc)
+                                {
+                                    mdl1.Vendorsuppliers.Add(new Vendorsuppliers());
+                                }
+
+                                var v = new Vendorsuppliers();
+                                v.Type = drw1["LABEL_" + inc].ToString();
+                                v.Name = drw1["NAME_" + inc].ToString();
+                                v.Refflag = drw1["FLAG_" + inc].ToString();
+                                v.RefNo = drw1["NO_" + inc].ToString();
+                                v.s = 1;
+                                v.l = 1;
+
+                                //mdl1.Vendorsuppliers.Add(v);
+                                mdl1.Vendorsuppliers[inc] = v;
+
+                                inc++;
+
+                            }
+                        }
+                        else
+                        {
+                            while (dt1.Columns.Contains("NAME_" + inc) && (!string.IsNullOrEmpty(drw1["NAME_" + inc].ToString()) || !string.IsNullOrEmpty(drw1["NO_" + inc].ToString())))
+                            {
+                                if (mdl1.Vendorsuppliers == null)
+                                    mdl1.Vendorsuppliers = new List<Vendorsuppliers>();
+
+                                while (mdl1.Vendorsuppliers.Count <= inc)
+                                {
+                                    mdl1.Vendorsuppliers.Add(new Vendorsuppliers());
+                                }
+
+                                var v = new Vendorsuppliers();
+                                v.Type = drw1["LABEL_" + inc].ToString();
+                                v.Name = drw1["NAME_" + inc].ToString();
+                                v.Refflag = drw1["FLAG_" + inc].ToString();
+                                v.RefNo = drw1["NO_" + inc].ToString();
+                                v.s = 1;
+                                v.l = 1;
+
+                                //mdl1.Vendorsuppliers.Add(v);
+                                mdl1.Vendorsuppliers[inc] = v;
+
+                                inc++;
+                            }
+                        }
+                    }
+
+                    //if (mdl1.Vendorsuppliers != null)
+                    //{
+                    //    foreach (var v in mdl1.Vendorsuppliers)
+                    //    {
+                    //        if (!string.IsNullOrEmpty(v.Name))
+                    //        {
+                    //            var q = Query.EQ("Name", v.Name);
+                    //            var m = _VendorRepository.FindOne(q);
+                    //            if (m == null)
+                    //            {
+                    //                return "Itemcode:- " + mdl1.Itemcode + " Please add Vendor in VendorMaster " + v.Name;
+                    //            }
+                    //        }
+
+                    //    }
+                    //}
+
+                    //if ((mdl2.Formatted == 0 || mdl2.Formatted == 2))
+                    //{
+                    //    int ven = 0;
+                    //    if (mdl1.Vendorsuppliers != null)
+                    //    {
+                    //        foreach (var v in mdl1.Vendorsuppliers)
+                    //        {
+                    //            if (v.s == 1)
+                    //            {
+                    //                ven = 1;
+                    //            }
+
+                    //        }
+                    //    }
+                    //    if (ven == 0)
+                    //    {
+                    //        return "Itemcode:- " + mdl1.Itemcode + " Please Check OPM,OEM Vendor";
+
+                    //    }
+                    //}
+
+                    _DatamasterRepository.Add(mdl1);
+                    cunt++;
+                }
+            }
+            catch(Exception e)
             {
 
-                var query1 = Query.And(Query.EQ("Materialcode", drw1[0].ToString()));
-                var mdl1 = _DatamasterRepository.FindOne(query1);
-
-                if (mdl1 != null)
-                {
-                    int flg = 0; int inc = 0, sup = 0;
-                    if (mdl1.Vendorsuppliers != null && mdl1.Vendorsuppliers.Count > 0)
-                    {
-
-                        foreach (var v in mdl1.Vendorsuppliers)
-                        {
-
-                            //if (!string.IsNullOrEmpty(drw1["NAME_" + inc].ToString()) || !string.IsNullOrEmpty(drw1["NO_" + inc].ToString()))
-                            //{
-                            v.Type = drw1["LABEL_" + inc].ToString();
-                            v.Name = drw1["NAME_" + inc].ToString();
-                            v.Refflag = drw1["FLAG_" + inc].ToString();
-                            v.RefNo = drw1["NO_" + inc].ToString();
-                            v.s = 1;
-                            v.l = 1;
-                            //   }
-                            inc++;
-
-
-                        }
-                        while (dt1.Columns.Contains("NAME_" + inc) && (!string.IsNullOrEmpty(drw1["NAME_" + inc].ToString()) || !string.IsNullOrEmpty(drw1["NO_" + inc].ToString()) || !string.IsNullOrEmpty(drw1["FLAG_" + inc].ToString())))
-                        {
-                            if (mdl1.Vendorsuppliers == null)
-                                mdl1.Vendorsuppliers = new List<Vendorsuppliers>();
-
-                            while (mdl1.Vendorsuppliers.Count <= inc)
-                            {
-                                mdl1.Vendorsuppliers.Add(new Vendorsuppliers()); 
-                            }
-
-                            var v = new Vendorsuppliers();
-                            v.Type = drw1["LABEL_" + inc].ToString();
-                            v.Name = drw1["NAME_" + inc].ToString();
-                            v.Refflag = drw1["FLAG_" + inc].ToString();
-                            v.RefNo = drw1["NO_" + inc].ToString();
-                            v.s = 1;
-                            v.l = 1;
-
-                            //mdl1.Vendorsuppliers.Add(v);
-                            mdl1.Vendorsuppliers[inc] = v;
-
-                            inc++;
-
-                        }
-                    }
-                    else
-                    {
-                        while (dt1.Columns.Contains("NAME_" + inc) && (!string.IsNullOrEmpty(drw1["NAME_" + inc].ToString()) || !string.IsNullOrEmpty(drw1["NO_" + inc].ToString())))
-                        {
-                            if (mdl1.Vendorsuppliers == null)
-                                mdl1.Vendorsuppliers = new List<Vendorsuppliers>();
-
-                            while (mdl1.Vendorsuppliers.Count <= inc)
-                            {
-                                mdl1.Vendorsuppliers.Add(new Vendorsuppliers()); 
-                            }
-
-                            var v = new Vendorsuppliers();
-                            v.Type = drw1["LABEL_" + inc].ToString();
-                            v.Name = drw1["NAME_" + inc].ToString();
-                            v.Refflag = drw1["FLAG_" + inc].ToString();
-                            v.RefNo = drw1["NO_" + inc].ToString();
-                            v.s = 1;
-                            v.l = 1;
-
-                            //mdl1.Vendorsuppliers.Add(v);
-                            mdl1.Vendorsuppliers[inc] = v;
-
-                            inc++;
-                        }
-                    }
-                }
-
-                //if (mdl1.Vendorsuppliers != null)
-                //{
-                //    foreach (var v in mdl1.Vendorsuppliers)
-                //    {
-                //        if (!string.IsNullOrEmpty(v.Name))
-                //        {
-                //            var q = Query.EQ("Name", v.Name);
-                //            var m = _VendorRepository.FindOne(q);
-                //            if (m == null)
-                //            {
-                //                return "Itemcode:- " + mdl1.Itemcode + " Please add Vendor in VendorMaster " + v.Name;
-                //            }
-                //        }
-
-                //    }
-                //}
-
-                //if ((mdl2.Formatted == 0 || mdl2.Formatted == 2))
-                //{
-                //    int ven = 0;
-                //    if (mdl1.Vendorsuppliers != null)
-                //    {
-                //        foreach (var v in mdl1.Vendorsuppliers)
-                //        {
-                //            if (v.s == 1)
-                //            {
-                //                ven = 1;
-                //            }
-
-                //        }
-                //    }
-                //    if (ven == 0)
-                //    {
-                //        return "Itemcode:- " + mdl1.Itemcode + " Please Check OPM,OEM Vendor";
-
-                //    }
-                //}
-
-                _DatamasterRepository.Add(mdl1);
-                cunt++;
             }
 
             return cunt;
@@ -1032,59 +1041,164 @@ namespace Prosol.Core
         //    return cunt;
         //}
 
+        //public virtual Tuple<int, string> BulkShortLong(HttpPostedFileBase file)
+        //{
+        //    int count = 0;
+        //    string failedItemCode = null;
+
+        //    Stream stream = file.InputStream;
+        //    IExcelDataReader reader = null;
+
+        //    if (file.FileName.EndsWith(".xls"))
+        //    {
+        //        reader = ExcelReaderFactory.CreateBinaryReader(stream);
+        //    }
+        //    else if (file.FileName.EndsWith(".xlsx"))
+        //    {
+        //        reader = ExcelReaderFactory.CreateOpenXmlReader(stream);
+        //    }
+
+        //    reader.IsFirstRowAsColumnNames = true;
+        //    var res = reader.AsDataSet();
+        //    reader.Close();
+        //    DataTable dt = res.Tables[0];
+
+        //    foreach (DataRow drw in dt.Rows)
+        //    {
+        //        try
+        //        {
+        //            var query1 = Query.Or(Query.EQ("Itemcode", drw[0].ToString()), Query.EQ("Materialcode", drw[0].ToString()));
+        //            var mdl1 = _DatamasterRepository.FindOne(query1);
+        //            if (mdl1 != null)
+        //            {
+        //                var ListCharas = mdl1.Characteristics;
+        //                var lstCharateristics = new List<Prosol_AttributeList>();
+
+        //                if (ListCharas != null && ListCharas.Count > 0)
+        //                {
+        //                    foreach (Prosol_AttributeList LstAtt in ListCharas)
+        //                    {
+        //                        var AttrMdl = new Prosol_AttributeList
+        //                        {
+        //                            Characteristic = LstAtt.Characteristic,
+        //                            Value = LstAtt.Value,
+        //                            UOM = LstAtt.UOM
+        //                        };
+
+        //                        var d = Query.And(Query.EQ("Noun", mdl1.Noun), Query.EQ("Modifier", mdl1.Modifier), Query.EQ("Characteristic", AttrMdl.Characteristic));
+        //                        var m1 = _CharacteristicRepository.FindOne(d);
+
+        //                        if (m1 != null)
+        //                        {
+        //                            AttrMdl.ShortSquence = m1.ShortSquence;
+        //                            AttrMdl.Squence = m1.Squence;
+        //                            AttrMdl.Source = LstAtt.Source;
+        //                            lstCharateristics.Add(AttrMdl);
+        //                        }
+        //                    }
+        //                }
+
+        //                mdl1.Shortdesc = ShortDesc(mdl1);
+        //                mdl1.Shortdesc_ = ShortDesc1(mdl1);
+        //                mdl1.Longdesc = LongDesc(mdl1);
+        //                mdl1.MissingValue = MissingValue(mdl1);
+        //                mdl1.EnrichedValue = PapulatedValue(mdl1);
+        //                mdl1.exMissingValue = ExMissingValue(mdl1, mdl1.Longdesc);
+        //                if (mdl1.ItemStatus == 0)
+        //                    mdl1.ItemStatus = 1;
+
+        //                _DatamasterRepository.Add(mdl1);
+        //                count++;
+        //            }
+        //            else
+        //            {
+        //                failedItemCode = drw[0].ToString();
+        //            }
+        //        }
+        //        catch (Exception ex)
+        //        {
+        //            failedItemCode = drw[0].ToString();
+        //            return new Tuple<int, string>(count, failedItemCode);
+        //        }
+        //    }
+
+        //    return new Tuple<int, string>(count, failedItemCode);
+        //}
+
+        //New&Optimized
+
         public virtual Tuple<int, string> BulkShortLong(HttpPostedFileBase file)
         {
             int count = 0;
             string failedItemCode = null;
 
             Stream stream = file.InputStream;
-            IExcelDataReader reader = null;
+            IExcelDataReader reader;
 
             if (file.FileName.EndsWith(".xls"))
-            {
                 reader = ExcelReaderFactory.CreateBinaryReader(stream);
-            }
-            else if (file.FileName.EndsWith(".xlsx"))
-            {
+            else
                 reader = ExcelReaderFactory.CreateOpenXmlReader(stream);
-            }
 
             reader.IsFirstRowAsColumnNames = true;
-            var res = reader.AsDataSet();
+            DataTable dt = reader.AsDataSet().Tables[0];
             reader.Close();
-            DataTable dt = res.Tables[0];
 
-            foreach (DataRow drw in dt.Rows)
-            {
-                try
+            // THREAD-SAFE shared counter
+            int successCount = 0;
+
+            // Capture failures thread-safely
+            ConcurrentBag<string> failedCodes = new ConcurrentBag<string>();
+
+            // 🔥 PARALLEL PROCESSING
+            Parallel.ForEach(
+                dt.AsEnumerable(),
+                new ParallelOptions { MaxDegreeOfParallelism = Environment.ProcessorCount - 1 },
+                drw =>
                 {
-                    var query1 = Query.Or(Query.EQ("Itemcode", drw[0].ToString()), Query.EQ("Materialcode", drw[0].ToString()));
-                    var mdl1 = _DatamasterRepository.FindOne(query1);
-                    if (mdl1 != null)
+                    try
                     {
-                        var ListCharas = mdl1.Characteristics;
+                        string code = drw[0].ToString();
+
+                        var query1 = Query.Or(
+                            Query.EQ("Itemcode", code),
+                            Query.EQ("Materialcode", code)
+                        );
+
+                        var mdl1 = _DatamasterRepository.FindOne(query1);
+                        if (mdl1 == null)
+                        {
+                            failedCodes.Add(code);
+                            return;
+                        }
+
                         var lstCharateristics = new List<Prosol_AttributeList>();
 
-                        if (ListCharas != null && ListCharas.Count > 0)
+                        if (mdl1.Characteristics != null)
                         {
-                            foreach (Prosol_AttributeList LstAtt in ListCharas)
+                            foreach (var LstAtt in mdl1.Characteristics)
                             {
-                                var AttrMdl = new Prosol_AttributeList
+                                var attr = new Prosol_AttributeList
                                 {
                                     Characteristic = LstAtt.Characteristic,
                                     Value = LstAtt.Value,
                                     UOM = LstAtt.UOM
                                 };
 
-                                var d = Query.And(Query.EQ("Noun", mdl1.Noun), Query.EQ("Modifier", mdl1.Modifier), Query.EQ("Characteristic", AttrMdl.Characteristic));
+                                var d = Query.And(
+                                    Query.EQ("Noun", mdl1.Noun),
+                                    Query.EQ("Modifier", mdl1.Modifier),
+                                    Query.EQ("Characteristic", attr.Characteristic)
+                                );
+
                                 var m1 = _CharacteristicRepository.FindOne(d);
 
                                 if (m1 != null)
                                 {
-                                    AttrMdl.ShortSquence = m1.ShortSquence;
-                                    AttrMdl.Squence = m1.Squence;
-                                    AttrMdl.Source = LstAtt.Source;
-                                    lstCharateristics.Add(AttrMdl);
+                                    attr.ShortSquence = m1.ShortSquence;
+                                    attr.Squence = m1.Squence;
+                                    attr.Source = LstAtt.Source;
+                                    lstCharateristics.Add(attr);
                                 }
                             }
                         }
@@ -1098,23 +1212,21 @@ namespace Prosol.Core
                         if (mdl1.ItemStatus == 0)
                             mdl1.ItemStatus = 1;
 
+                        // THREAD-SAFE MongoDB write (MongoDB client is thread-safe)
                         _DatamasterRepository.Add(mdl1);
-                        count++;
-                    }
-                    else
-                    {
-                        failedItemCode = drw[0].ToString();
-                    }
-                }
-                catch (Exception ex)
-                {
-                    failedItemCode = drw[0].ToString();
-                    return new Tuple<int, string>(count, failedItemCode);
-                }
-            }
 
-            return new Tuple<int, string>(count, failedItemCode);
+                        Interlocked.Increment(ref successCount);
+                    }
+                    catch
+                    {
+                        failedCodes.Add(drw[0].ToString());
+                    }
+                });
+
+            return new Tuple<int, string>(successCount, failedCodes.FirstOrDefault());
         }
+
+
         public virtual Tuple<int, string> BulkUrl(HttpPostedFileBase file)
         {
             int count = 0;
@@ -5148,6 +5260,8 @@ namespace Prosol.Core
             seqList[0].ShortLength = 40;
             var venLst = _VendorRepository.FindAll().ToList();
             var AbbrList = _abbreivateRepository.FindAll();
+            var refLst = _ReftypeRepository.FindAll().ToList();
+            var ChaList = _CharacteristicRepository.FindAll();
             List<shortFrame> lst = new List<shortFrame>();
             foreach (Prosol_Sequence sq in seqList)
             {
@@ -5204,8 +5318,9 @@ namespace Prosol.Core
                             if (cat.Vendorsuppliers != null && cat.Vendorsuppliers.Count > 0)
                             {
                                 if (!string.IsNullOrEmpty(cat.Vendorsuppliers[0].Name)) {
-                                    var querry = Query.EQ("Name", cat.Vendorsuppliers[0].Name);
-                                    var shtmfr = _VendorRepository.FindOne(querry);
+                                    //var querry = Query.EQ("Name", cat.Vendorsuppliers[0].Name);
+                                    //var shtmfr = _VendorRepository.FindOne(querry);
+                                    var shtmfr = venLst.Find(v => v.Name == cat.Vendorsuppliers[0].Name);
                                     if (shtmfr != null)
                                     {
                                         if (shtmfr.ShortDescName != null && shtmfr.ShortDescName != "")
@@ -5691,8 +5806,9 @@ namespace Prosol.Core
                                     {
                                         if (vs.Name != null && vs.Name != "")
                                         {
-                                            var querry = Query.EQ("Name", vs.Name);
-                                            var shtmfr = _VendorRepository.FindOne(querry);
+                                            //var querry = Query.EQ("Name", vs.Name);
+                                            //var shtmfr = _VendorRepository.FindOne(querry);
+                                            var shtmfr = venLst.Find(v => v.Name == vs.Name);
                                             if (shtmfr != null)
                                             {
                                                 if (shtmfr.ShortDescName != null && shtmfr.ShortDescName != "")
@@ -5766,8 +5882,9 @@ namespace Prosol.Core
                                         string prefix = "";
                                         if (vs.Refflag != null)
                                         {
-                                            var flag = Query.EQ("Type", vs.Refflag);
-                                            var code = _ReftypeRepository.FindOne(flag);
+                                            //var flag = Query.EQ("Type", vs.Refflag);
+                                            //var code = _ReftypeRepository.FindOne(flag);
+                                            var code = refLst.Find(r => r.Type == vs.Refflag);
                                             if (code != null)
                                             {
                                                 prefix = code.Code + ":";
@@ -7532,6 +7649,8 @@ namespace Prosol.Core
             cat.Additionalinfo = "";
             var seqList = _SequenceRepository.FindAll(query, sort).ToList();
             var UOMSet = _UOMRepository.FindOne();
+            var refLst = _ReftypeRepository.FindAll().ToList();
+            var ChaList = _CharacteristicRepository.FindAll().ToList();
             //Short_Generic
             foreach (Prosol_Sequence sq in seqList)
             {
@@ -7583,8 +7702,9 @@ namespace Prosol.Core
                                                 //var unqCharLst = charLst.GroupBy(p => p.Characteristic).Select(g => g.First()).ToList();
                                                 foreach (var unq in result)
                                                 {
-                                                    var qry = Query.EQ("Characteristic", unq);
-                                                    var charLst = _CharacteristicRepository.FindOne(qry);
+                                                    //var qry = Query.EQ("Characteristic", unq);
+                                                    //var charLst = _CharacteristicRepository.FindOne(qry);
+                                                    var charLst = ChaList.Find(c => c.Characteristic == unq);
                                                     if (charLst != null)
                                                     {
                                                         if (Value.Contains(charLst.Characteristic))
@@ -7605,8 +7725,9 @@ namespace Prosol.Core
                                 foreach (Prosol_AttributeList chM in cat.Characteristics.OrderBy(x => x.Squence))
                                 {
                                     var tempCha = "";
-                                    var charQry = Query.And(Query.EQ("Noun", cat.Noun), Query.EQ("Modifier", cat.Modifier), Query.EQ("Characteristic", chM.Characteristic));
-                                    var charLst = _CharacteristicRepository.FindOne(charQry);
+                                    //var charQry = Query.And(Query.EQ("Noun", cat.Noun), Query.EQ("Modifier", cat.Modifier), Query.EQ("Characteristic", chM.Characteristic));
+                                    //var charLst = _CharacteristicRepository.FindOne(charQry);
+                                    var charLst = ChaList.Find(c => c.Noun == cat.Noun && c.Modifier == cat.Modifier && c.Characteristic == chM.Characteristic);
                                     if (charLst != null)
                                     {
                                         if (!string.IsNullOrEmpty(charLst.Abbrivation))
@@ -7618,7 +7739,7 @@ namespace Prosol.Core
                                         {
                                             tempCha = charLst.Characteristic;
                                         }
-                                    }
+                                }
                                 if(chM.Value != null && chM.Value != "" && chM.Characteristic != "ADDITIONAL INFORMATION")
                                     {
                                             if (UOMSet.Long_space == "with space")
@@ -7770,7 +7891,12 @@ namespace Prosol.Core
                                         {
                                             //LongStr += vs.Refflag + pn + ":" + vs.RefNo + sq.Separator;
                                             if (idxSts)
-                                                LongStr += "PN" + (g+1) + ":" + vs.RefNo + sq.Separator;
+                                            {
+                                                if (pnCnt > 1)
+                                                    LongStr += "PN" + (g + 1) + ":" + vs.RefNo + sq.Separator;
+                                                else
+                                                    LongStr += "PN:" + vs.RefNo + sq.Separator;
+                                            }
                                             else if((pnCnt > 1 || mfrCnt > 1))
                                                 LongStr += "PN" + pn + ":" + vs.RefNo + sq.Separator;
                                             pn++;
@@ -7799,7 +7925,12 @@ namespace Prosol.Core
                                         {
                                             //LongStr += vs.Type + mfr + ":" + vs.Name + sq.Separator;
                                             if (idxSts)
-                                                LongStr += "MFR" + (g + 1) + ":" + vs.Name + sq.Separator;
+                                            {
+                                                if (mfrCnt > 1)
+                                                    LongStr += "MFR" + (g + 1) + ":" + vs.Name + sq.Separator;
+                                                else
+                                                    LongStr += "MFR:" + vs.Name + sq.Separator;
+                                            }
                                             else if ((pnCnt > 1 || mfrCnt > 1))
                                                 LongStr += "MFR" + mfr + ":" + vs.Name + sq.Separator;
                                             mfr++;
@@ -7911,43 +8042,45 @@ namespace Prosol.Core
 
                         case 108:
                             if (cat.Equipment != null && cat.Equipment.Name != null && cat.Equipment.Name != "")
-                                LongStr += "EQUIPMENT NAME:" + cat.Equipment.Name + sq.Separator;
+                                LongStr += "EQPT NAME:" + cat.Equipment.Name + sq.Separator;
                             break;
                         case 109:
                             if (cat.Equipment != null && cat.Equipment.Manufacturer != null && cat.Equipment.Manufacturer != "")
-                                LongStr += "EQUIPMENT MANUFACTURER:" + cat.Equipment.Manufacturer + sq.Separator;
+                                LongStr += "MFR:" + cat.Equipment.Manufacturer + sq.Separator;
                             break;
                         case 110:
                             if (cat.Equipment != null && cat.Equipment.Modelno != null && cat.Equipment.Modelno != "")
-                                LongStr += "EQUIPMENT MODEL NO:" + cat.Equipment.Modelno + sq.Separator;
+                                LongStr += "EQPT MODEL:" + cat.Equipment.Modelno + sq.Separator;
                             break;
                         case 111:
                             if (cat.Equipment != null && cat.Equipment.Tagno != null && cat.Equipment.Tagno != "")
-                                LongStr += "EQUIPMENT TAG NO:" + cat.Equipment.Tagno + sq.Separator;
+                                LongStr += "TAG NO:" + cat.Equipment.Tagno + sq.Separator;
                             break;
                         case 112:
                             if (cat.Equipment != null && cat.Equipment.Serialno != null && cat.Equipment.Serialno != "")
-                                LongStr += "EQUIPMENT SERIAL NO:" + cat.Equipment.Serialno + sq.Separator;
+                                LongStr += "SL:" + cat.Equipment.Serialno + sq.Separator;
                             break;
                         case 113:
                             if (cat.Referenceno != null && cat.Referenceno != "")
                                 LongStr += "POSITION NO." + cat.Referenceno + sq.Separator;
                             break;
                         case 114:
-                            var charQry1 = Query.And(Query.EQ("Noun", cat.Noun), Query.EQ("Modifier", cat.Modifier), Query.EQ("Characteristic", "ADDITIONAL INFORMATION"));
-                            var charLst1 = _CharacteristicRepository.FindOne(charQry1);
+                            //var charQry1 = Query.And(Query.EQ("Noun", cat.Noun), Query.EQ("Modifier", cat.Modifier), Query.EQ("Characteristic", "ADDITIONAL INFORMATION"));
+                            //var charLst1 = _CharacteristicRepository.FindOne(charQry1);
+                            var charLst1 = ChaList.Find(c => c.Noun == cat.Noun && c.Modifier == cat.Modifier && c.Characteristic == "ADDITIONAL INFORMATION");
                             if (cat.Additionalinfo != null && cat.Additionalinfo != "")
                                 LongStr += charLst1.Abbrivation.Replace("_", " ") + ":" + cat.Additionalinfo + sq.Separator;
+                            //LongStr += "ADDITIONAL INFORMATION:" + cat.Additionalinfo + sq.Separator;
                             break;
                         case 115:
                             if (cat.Equipment != null && cat.Equipment.Additionalinfo != null && cat.Equipment.Additionalinfo != "")
                                 //LongStr += "ADDITIONAL INFORMATION(EQUIPMENT):" + cat.Equipment.Additionalinfo + sq.Separator;
-                                LongStr += "EQUIPMENT SPECIFICATION:" + cat.Equipment.Additionalinfo + sq.Separator;
+                                LongStr += "EQPT SPEC:" + cat.Equipment.Additionalinfo + sq.Separator;
                             break;
 
                         case 119:
                             if (cat.Equipment != null && cat.Equipment.SuperiorEquipment != null && cat.Equipment.SuperiorEquipment != "")
-                                LongStr += "SUPERIOR EQUIPMENT:" + cat.Equipment.SuperiorEquipment + sq.Separator;
+                                LongStr += "SUPERIOR EQPT NAME:" + cat.Equipment.SuperiorEquipment + sq.Separator;
                             break;
 
 
@@ -8015,6 +8148,14 @@ namespace Prosol.Core
             cat.Additionalinfo = "";
             var seqList = _SequenceRepository.FindAll(query, sort).ToList();
             var UOMSet = _UOMRepository.FindOne();
+            var refLst = _ReftypeRepository.FindAll().ToList();
+            var ChaList = _CharacteristicRepository.FindAll().ToList();
+            var replacements = new Dictionary<string, string>
+                               {
+                                   { "PN:",  "PART NUMBER:" },
+                                   { "MFR:", "MANUFACTURER:" },
+                                   { "SL:",  "SERIAL NUMBER:" }
+                               };
             //Short_Generic
             foreach (Prosol_Sequence sq in seqList)
             {
@@ -8054,31 +8195,32 @@ namespace Prosol.Core
                                             if (!string.IsNullOrEmpty(ch.Value))
                                             {
                                                 var Value = ch.Value;
-                                                string pattern = @"(\w+(\s\w+)*):";
-                                                MatchCollection matches = Regex.Matches(ch.Value, pattern);
-                                                List<string> result = new List<string>();
-                                                foreach (Match match in matches)
-                                                {
-                                                    result.Add(match.Groups[1].Value);
-                                                }
+                                                //string pattern = @"(\w+(\s\w+)*):";
+                                                //MatchCollection matches = Regex.Matches(ch.Value, pattern);
+                                                //List<string> result = new List<string>();
+                                                //foreach (Match match in matches)
+                                                //{
+                                                //    result.Add(match.Groups[1].Value);
+                                                //}
 
-                                                //var qry = Query.EQ("Characteristic", "MM");
-                                                //var charLst = _CharacteristicRepository.FindAll(qry).ToList();
-                                                //var unqCharLst = charLst.GroupBy(p => p.Characteristic).Select(g => g.First()).ToList();
-                                                foreach (var unq in result)
-                                                {
-                                                    var qry = Query.EQ("Characteristic", unq);
-                                                    var charLst = _CharacteristicRepository.FindOne(qry);
-                                                    if (charLst != null)
-                                                    {
-                                                        if (Value.Contains(charLst.Characteristic))
-                                                        {
-                                                            if (charLst.Abbrivation.Contains("_"))
-                                                                charLst.Abbrivation = charLst.Abbrivation.Replace("_", " ");
-                                                            Value = Value.Replace(charLst.Characteristic, charLst.Abbrivation);
-                                                        }
-                                                    }
-                                                }
+                                                ////var qry = Query.EQ("Characteristic", "MM");
+                                                ////var charLst = _CharacteristicRepository.FindAll(qry).ToList();
+                                                ////var unqCharLst = charLst.GroupBy(p => p.Characteristic).Select(g => g.First()).ToList();
+                                                //foreach (var unq in result)
+                                                //{
+                                                //    //var qry = Query.EQ("Characteristic", unq);
+                                                //    //var charLst = _CharacteristicRepository.FindOne(qry);
+                                                //    var charLst = ChaList.Find(c => c.Characteristic == unq);
+                                                //    if (charLst != null)
+                                                //    {
+                                                //        if (Value.Contains(charLst.Characteristic))
+                                                //        {
+                                                //            if (charLst.Abbrivation.Contains("_"))
+                                                //                charLst.Abbrivation = charLst.Abbrivation.Replace("_", " ");
+                                                //            Value = Value.Replace(charLst.Characteristic, charLst.Abbrivation);
+                                                //        }
+                                                //    }
+                                                //}
                                                 cat.Additionalinfo = Value;
                                             }
                                         }
@@ -8089,22 +8231,33 @@ namespace Prosol.Core
                                 foreach (Prosol_AttributeList chM in cat.Characteristics.OrderBy(x => x.Squence))
                                 {
                                     var tempCha = "";
-                                    var charQry = Query.And(Query.EQ("Noun", cat.Noun), Query.EQ("Modifier", cat.Modifier), Query.EQ("Characteristic", chM.Characteristic));
-                                    var charLst = _CharacteristicRepository.FindOne(charQry);
+                                    //var charQry = Query.And(Query.EQ("Noun", cat.Noun), Query.EQ("Modifier", cat.Modifier), Query.EQ("Characteristic", chM.Characteristic));
+                                    //var charLst = _CharacteristicRepository.FindOne(charQry);
+
+                                    var charLst = ChaList.Find(c => c.Noun == cat.Noun && c.Modifier == cat.Modifier && c.Characteristic == chM.Characteristic);
                                     if (charLst != null)
                                     {
-                                        if (!string.IsNullOrEmpty(charLst.Abbrivation))
-                                        {
-                                            //chM.Characteristic = charLst.Abbrivation.Replace("_"," ");
-                                            tempCha = charLst.Abbrivation.Replace("_", " ");
-                                        }
-                                        else
-                                        {
+                                        //if (!string.IsNullOrEmpty(charLst.Abbrivation))
+                                        //{
+                                        //    //chM.Characteristic = charLst.Abbrivation.Replace("_"," ");
+                                        //    tempCha = charLst.Abbrivation.Replace("_", " ");
+                                        //}
+                                        //else
+                                        //{
                                             tempCha = charLst.Characteristic;
-                                        }
-                                      }
+                                        if (tempCha == "PART MANUFACTURER")
+                                            tempCha = "MANUFACTURER";
+                                        //}
+                                    }
                                     if (chM.Value != null && chM.Value != "" && chM.Characteristic != "ADDITIONAL INFORMATION")
                                     {
+
+                                        foreach (var pair in replacements)
+                                        {
+                                            if (chM.Value.Contains(pair.Key))
+                                                chM.Value = chM.Value.Replace(pair.Key, pair.Value);
+                                        }
+
                                         if (UOMSet.Long_space == "with space")
                                         {
                                             if (chM.UOM != null && chM.UOM != "")
@@ -8179,19 +8332,19 @@ namespace Prosol.Core
                                 pnCnt = pnLst.Count();
                                 var mfr = 1;
                                 var pn = 1;
-                                if (LongStr.Contains("PN:") && pnCnt > 0)
+                                if (LongStr.Contains("PART NUMBER:") && pnCnt > 0)
                                 {
-                                    LongStr = LongStr.Replace("PN:", "PN1:");
+                                    LongStr = LongStr.Replace("PART NUMBER:", "PART NUMBER1:");
                                     pnCnt = 2;
                                     pn = 2;
                                 }
 
-                                if (LongStr.Contains("MFR:") && mfrCnt > 0)
+                                if (LongStr.Contains("MANUFACTURER:") && mfrCnt > 0)
                                 {
                                     //LongStr = LongStr.Replace("MFR:", "MFR1:");
                                     //mfrCnt = 2;
                                     //mfr = 2;
-                                    LongStr = ConvertMFRToSequential(LongStr, out int mfrCount);
+                                    LongStr = ConvertMToSequential(LongStr, out int mfrCount);
                                     mfrCnt = mfrCount + 1;
                                     mfr = mfrCount + 1;
                                 }
@@ -8203,15 +8356,20 @@ namespace Prosol.Core
                                         {
                                             //LongStr += vs.Refflag + pn + ":" + vs.RefNo + sq.Separator;
                                             if (idxSts)
-                                                LongStr += "PN" + (g + 1) + ":" + vs.RefNo + sq.Separator;
+                                            {
+                                                if(pnCnt > 1)
+                                                LongStr += "PART NUMBER" + (g + 1) + ":" + vs.RefNo + sq.Separator;
+                                                else
+                                                LongStr += "PART NUMBER:" + vs.RefNo + sq.Separator;
+                                            }
                                             else if (pnCnt > 1 || mfrCnt > 1)
-                                                LongStr += "PN" + pn + ":" + vs.RefNo + sq.Separator;
+                                                LongStr += "PART NUMBER" + pn + ":" + vs.RefNo + sq.Separator;
                                             pn++;
                                         }
                                         else if (vs.Refflag == "SUPPLIER PART NUMBER")
                                         {
                                             //LongStr += vs.Refflag + pn + ":" + vs.RefNo + sq.Separator;
-                                            LongStr += "SUPPLIER PN:" + vs.RefNo + sq.Separator;
+                                            LongStr += "SUPPLIER PART NUMBER:" + vs.RefNo + sq.Separator;
                                             pn++;
                                         }
                                         else if (vs.Refflag == "MODEL NUMBER")
@@ -8222,8 +8380,8 @@ namespace Prosol.Core
                                         }
                                         else
                                         {
-                                            //LongStr += vs.Refflag + ":" + vs.RefNo + sq.Separator;
-                                            LongStr += getRefType(vs.Refflag) + ":" + vs.RefNo + sq.Separator;
+                                            LongStr += vs.Refflag + ":" + vs.RefNo + sq.Separator;
+                                            //LongStr += getRefType(vs.Refflag) + ":" + vs.RefNo + sq.Separator;
                                         }
                                     }
                                     if (vs.l == 1 && vs.Name != null && vs.Name != "")
@@ -8232,9 +8390,14 @@ namespace Prosol.Core
                                         {
                                             //LongStr += vs.Type + mfr + ":" + vs.Name + sq.Separator;
                                             if (idxSts)
-                                                LongStr += "MFR" + (g+1) + ":" + vs.Name + sq.Separator; 
+                                            {
+                                                if (mfrCnt > 1)
+                                                    LongStr += "MANUFACTURER" + (g + 1) + ":" + vs.Name + sq.Separator;
+                                                else
+                                                    LongStr += "MANUFACTURER:" + vs.Name + sq.Separator;
+                                            }
                                             else if(pnCnt > 1 || mfrCnt > 1)
-                                                LongStr += "MFR" + mfr + ":" + vs.Name + sq.Separator;
+                                                LongStr += "MANUFACTURER" + mfr + ":" + vs.Name + sq.Separator;
                                             mfr++;
                                         }
                                         else if (vs.Type == "SUPPLIER")
@@ -8246,7 +8409,7 @@ namespace Prosol.Core
                                         else
                                         {
                                             //LongStr += vs.Type + ":" + vs.Name + sq.Separator;
-                                            LongStr += "MFR:" + vs.Name + sq.Separator;
+                                            LongStr += "MANUFACTURER:" + vs.Name + sq.Separator;
                                         }
                                     }
                                     //else
@@ -8346,7 +8509,14 @@ namespace Prosol.Core
 
                         case 108:
                             if (cat.Equipment != null && cat.Equipment.Name != null && cat.Equipment.Name != "")
+                            {
+                                foreach (var pair in replacements)
+                                {
+                                    if (cat.Equipment.Name.Contains(pair.Key))
+                                        cat.Equipment.Name = cat.Equipment.Name.Replace(pair.Key, pair.Value);
+                                }
                                 LongStr += "EQUIPMENT NAME:" + cat.Equipment.Name + sq.Separator;
+                            }
                             break;
                         case 109:
                             if (cat.Equipment != null && cat.Equipment.Manufacturer != null && cat.Equipment.Manufacturer != "")
@@ -8354,34 +8524,57 @@ namespace Prosol.Core
                             break;
                         case 110:
                             if (cat.Equipment != null && cat.Equipment.Modelno != null && cat.Equipment.Modelno != "")
-                                LongStr += "EQUIPMENT MODEL NO:" + cat.Equipment.Modelno + sq.Separator;
+                                LongStr += "EQUIPMENT MODELNO:" + cat.Equipment.Modelno + sq.Separator;
                             break;
                         case 111:
                             if (cat.Equipment != null && cat.Equipment.Tagno != null && cat.Equipment.Tagno != "")
-                                LongStr += "EQUIPMENT TAG NO:" + cat.Equipment.Tagno + sq.Separator;
+                                LongStr += "EQUIPMENT TAGNO:" + cat.Equipment.Tagno + sq.Separator;
                             break;
                         case 112:
                             if (cat.Equipment != null && cat.Equipment.Serialno != null && cat.Equipment.Serialno != "")
-                                LongStr += "EQUIPMENT SERIAL NO:" + cat.Equipment.Serialno + sq.Separator;
+                                LongStr += "EQUIPMENT SERIALNO:" + cat.Equipment.Serialno + sq.Separator;
                             break;
                         case 113:
                             if (cat.Referenceno != null && cat.Referenceno != "")
                                 LongStr += "POSITION NO." + cat.Referenceno + sq.Separator;
                             break;
                         case 114:
-                            var charQry1 = Query.And(Query.EQ("Noun", cat.Noun), Query.EQ("Modifier", cat.Modifier), Query.EQ("Characteristic", "ADDITIONAL INFORMATION"));
-                            var charLst1 = _CharacteristicRepository.FindOne(charQry1);
+                            //var charQry1 = Query.And(Query.EQ("Noun", cat.Noun), Query.EQ("Modifier", cat.Modifier), Query.EQ("Characteristic", "ADDITIONAL INFORMATION"));
+                            //var charLst1 = _CharacteristicRepository.FindOne(charQry1);
+                            var charLst1 = ChaList.Find(c => c.Noun == cat.Noun && c.Modifier == cat.Modifier && c.Characteristic == "ADDITIONAL INFORMATION");
                             if (cat.Additionalinfo != null && cat.Additionalinfo != "")
-                                LongStr += charLst1.Abbrivation.Replace("_", " ") + ":" + cat.Additionalinfo + sq.Separator;
+                            {
+                                foreach (var pair in replacements)
+                                {
+                                    if (cat.Additionalinfo.Contains(pair.Key))
+                                        cat.Additionalinfo = cat.Additionalinfo.Replace(pair.Key, pair.Value);
+                                }
+                                //LongStr += charLst1.Abbrivation.Replace("_", " ") + ":" + cat.Additionalinfo + sq.Separator;
+                                LongStr += "ADDITIONAL INFORMATION:" + cat.Additionalinfo + sq.Separator;
+                            }
                             break;
                         case 115:
                             if (cat.Equipment != null && cat.Equipment.Additionalinfo != null && cat.Equipment.Additionalinfo != "")
+                            {
+                                foreach (var pair in replacements)
+                                {
+                                    if (cat.Equipment.Additionalinfo.Contains(pair.Key))
+                                        cat.Equipment.Additionalinfo = cat.Equipment.Additionalinfo.Replace(pair.Key, pair.Value);
+                                }
                                 LongStr += "EQUIPMENT SPECIFICATION:" + cat.Equipment.Additionalinfo + sq.Separator;
+                            }
                             break;
                             
                         case 119:
                             if (cat.Equipment != null && cat.Equipment.SuperiorEquipment != null && cat.Equipment.SuperiorEquipment != "")
+                            {
+                                foreach (var pair in replacements)
+                                {
+                                    if (cat.Equipment.SuperiorEquipment.Contains(pair.Key))
+                                        cat.Equipment.SuperiorEquipment = cat.Equipment.SuperiorEquipment.Replace(pair.Key, pair.Value);
+                                }
                                 LongStr += "SUPERIOR EQUIPMENT:" + cat.Equipment.SuperiorEquipment + sq.Separator;
+                            }
                             break;
 
 
@@ -13021,6 +13214,25 @@ namespace Prosol.Core
                     mfrOccurrenceCount[mfrValue] = mfrOccurrenceCount.Count + 1; 
                 }
                 string replacement = $"MFR{mfrOccurrenceCount[mfrValue]}:{mfrValue}";
+                input = input.Replace(match.Value, replacement);
+            }
+            mfrCount = mfrOccurrenceCount.Count;
+
+            return input;
+        }
+        static string ConvertMToSequential(string input, out int mfrCount)
+        {
+            string pattern = @"MANUFACTURER:([A-Za-z0-9]+)";
+            MatchCollection matches = Regex.Matches(input, pattern);
+            Dictionary<string, int> mfrOccurrenceCount = new Dictionary<string, int>();
+            foreach (Match match in matches)
+            {
+                string mfrValue = match.Groups[1].Value; 
+                if (!mfrOccurrenceCount.ContainsKey(mfrValue))
+                {
+                    mfrOccurrenceCount[mfrValue] = mfrOccurrenceCount.Count + 1; 
+                }
+                string replacement = $"MANUFACTURER{mfrOccurrenceCount[mfrValue]}:{mfrValue}";
                 input = input.Replace(match.Value, replacement);
             }
             mfrCount = mfrOccurrenceCount.Count;
